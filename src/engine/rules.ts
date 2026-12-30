@@ -1,6 +1,6 @@
 /**
  * Employee payroll rules for private-sector workers with fixed monthly pay.
- * Sources and review status: docs/rules-register_v1.0.1.md. Amounts are pesos.
+ * Sources and review status: docs/rules-register_v1.0.2.md. Amounts are pesos.
  */
 export const rules = {
   version: 'PH-2027.01-r1',

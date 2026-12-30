@@ -158,8 +158,9 @@ export function HowItWorks({ onClose }: { onClose: () => void }) {
       </p>
       <h3>What it leaves out</h3>
       <p>
-        Allowances, overtime, holiday pay, loans, part of a year, and more than one employer. On
-        minimum wage, your basic pay is free of income tax, and the result here already shows zero.
+        Allowances, overtime, holiday pay, loans, part of a year, and more than one employer. It
+        also leaves out the minimum-wage exemption. If you earn minimum wage, your basic pay is free
+        of income tax, but above about ₱22,700 a month this app still takes off a small amount.
       </p>
       <h3>Your privacy</h3>
       <p>

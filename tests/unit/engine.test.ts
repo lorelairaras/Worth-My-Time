@@ -22,8 +22,11 @@ describe('income tax', () => {
     for (const edge of [250_000, 400_000, 800_000, 2_000_000, 8_000_000])
       expect(Math.abs(incomeTax(edge * 100) - incomeTax(edge * 100 - 1))).toBeLessThanOrEqual(1)
   })
-  it('is zero for pay near the minimum wage', () => {
-    expect(payroll(20_000).taxYear).toBe(0)
+  it('starts just under ₱22,727 a month', () => {
+    // No minimum-wage exemption is applied, so this is where the app's note begins to matter.
+    expect(payroll(22_726).taxYear).toBe(0)
+    expect(payroll(22_727).taxYear).toBeGreaterThan(0)
+    expect(payroll(22_964.58).taxYear).toBe(37_285)
   })
 })
 
