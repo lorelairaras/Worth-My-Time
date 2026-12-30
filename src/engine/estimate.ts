@@ -15,6 +15,8 @@ export interface Offer {
   other: number
   hmo: number
   bonus: number
+  /** Paid exactly the legal minimum, so basic pay is exempt from income tax. */
+  minimumWage?: boolean
 }
 
 export interface Estimate extends Payroll {
@@ -39,7 +41,7 @@ export const officeDaysOf = (o: Offer) =>
   o.mode === 'remote' ? 0 : o.mode === 'onsite' ? o.days : o.office
 
 export function estimate(o: Offer): Estimate {
-  const pay = payroll(o.salary, o.bonus)
+  const pay = payroll(o.salary, o.bonus, o.minimumWage)
   const officeDays = officeDaysOf(o)
   const fareMonth = toCentavos(o.fare) * officeDays
   const mealsMonth = toCentavos(o.meals) * officeDays
@@ -66,6 +68,13 @@ export function estimate(o: Offer): Estimate {
     hourly: Math.round((cashYear * 60) / (totalTime * 12)),
   }
 }
+
+/** The same job at another basic pay. Any change ends the minimum-wage exemption. */
+export const withSalary = (o: Offer, salary: number): Offer => ({
+  ...o,
+  salary,
+  minimumWage: o.minimumWage && salary === o.salary,
+})
 
 /** The same job with a different number of onsite days. */
 export const withOfficeDays = (o: Offer, office: number): Offer => ({

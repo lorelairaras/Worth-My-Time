@@ -6,14 +6,18 @@ export const sideName: Record<Side, string> = { a: 'Current job', b: 'New offer'
 
 export const kinds = {
   private: 'Private',
+  minimum: 'Minimum wage',
   government: 'Government',
   freelance: 'Freelance',
   daily: 'Daily paid',
 } as const
 export type Kind = keyof typeof kinds
 
+type Covered = 'private' | 'minimum'
+export const isCovered = (kind: Kind): kind is Covered => kind === 'private' || kind === 'minimum'
+
 /** Shown in place of a result for work the payroll rules here do not describe. */
-export const notCovered: Record<Exclude<Kind, 'private'>, string> = {
+export const notCovered: Record<Exclude<Kind, Covered>, string> = {
   government:
     'Government employees pay GSIS instead of SSS and have different bonuses, so these figures would be wrong.',
   freelance:

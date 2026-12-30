@@ -37,8 +37,11 @@ export interface Payroll {
   netYear: Centavos
 }
 
-/** A full year with one employer. */
-export function payroll(monthlyBasic: number, annualBonus = 0): Payroll {
+/**
+ * A full year with one employer. Minimum-wage basic pay is exempt from income
+ * tax; only the part of 13th month and bonuses above the exclusion is taxable.
+ */
+export function payroll(monthlyBasic: number, annualBonus = 0, minimumWage = false): Payroll {
   const { philHealth: ph, pagIbig: pi } = rules
   const basic = toCentavos(monthlyBasic)
   const sss = sssCredit(basic) * rules.sss.percent
@@ -51,7 +54,7 @@ export function payroll(monthlyBasic: number, annualBonus = 0): Payroll {
       100
   )
   const contributions = sss + philHealth + pagIbig
-  const taxable = Math.max(0, 12 * (basic - contributions))
+  const taxable = minimumWage ? 0 : Math.max(0, 12 * (basic - contributions))
   const regularTaxYear = incomeTax(taxable)
   const thirteenth = basic
   const otherBonus = toCentavos(annualBonus)

@@ -4,9 +4,11 @@ import {
   officeDaysOf,
   paysAtLeast,
   withOfficeDays,
+  withSalary,
   type Estimate,
   type Offer,
 } from '../engine/estimate'
+import { payroll } from '../engine/payroll'
 import { salaryRange } from '../engine/rules'
 import { byOfficeDays, matchingSalary, mostOfficeDays } from '../engine/solve'
 import type { OfferForm } from '../form/validate'
@@ -33,7 +35,9 @@ export function Terms({ current, offer, onUse }: Props) {
     [current, offer]
   )
 
-  const tried = travels ? withOfficeDays({ ...offer, salary }, office) : { ...offer, salary }
+  const repriced = withSalary(offer, salary)
+  const tried = travels ? withOfficeDays(repriced, office) : repriced
+  const endsExemption = !!offer.minimumWage && !tried.minimumWage
   const job = estimate(tried)
   const changed = salary !== offer.salary || office !== offered
 
@@ -49,14 +53,23 @@ export function Terms({ current, offer, onUse }: Props) {
     )
 
   const thousand = 1_000
-  const low = Math.max(salaryRange.min, Math.floor((offer.salary * 0.7) / thousand) * thousand)
+  // The lowest slider position of a minimum-wage offer stands for its exact pay.
+  const hundred = Math.floor(offer.salary / 100) * 100
+  const position = !offer.minimumWage
+    ? salary
+    : salary === offer.salary
+      ? hundred
+      : Math.max(salary, hundred + 100)
+  const low = offer.minimumWage
+    ? hundred
+    : Math.max(salaryRange.min, Math.floor((offer.salary * 0.7) / thousand) * thousand)
   const high = Math.min(
     salaryRange.max,
     Math.ceil((Math.max(offer.salary, match ?? 0) * 1.3) / thousand) * thousand
   )
   const enoughNow = paysAtLeast(estimate(offer), current)
   // An offer with centavos can match just below the first whole peso that does.
-  const showMatch = match !== null && !(enoughNow && match > offer.salary)
+  const showMatch = match !== null && !(enoughNow && (offer.minimumWage || match > offer.salary))
   const ways = Number(showMatch) + Number(travels && limit !== null)
   const gap = job.hourly - current.hourly
 
@@ -83,7 +96,11 @@ export function Terms({ current, offer, onUse }: Props) {
                   basic pay{enoughNow && ' at least'}, on the offered schedule.
                   {!enoughNow &&
                     match <= offer.salary &&
+                    !offer.minimumWage &&
                     ' The offer is just past a step in SSS contributions, so it leaves slightly less than this lower pay.'}
+                  {offer.minimumWage &&
+                    payroll(match, offer.bonus).regularTaxYear > 0 &&
+                    ' This allows for income tax, because it is above the minimum wage.'}
                 </dd>
                 {match !== offer.salary && (
                   <dd>
@@ -130,9 +147,12 @@ export function Terms({ current, offer, onUse }: Props) {
             min={low}
             max={high}
             step={100}
-            value={salary}
+            value={position}
             aria-valuetext={`${peso(salary * 100)}, ${peso(job.hourly, 2)} per hour`}
-            onChange={(e) => setSalary(Number(e.target.value))}
+            onChange={(e) => {
+              const next = Number(e.target.value)
+              setSalary(offer.minimumWage ? Math.max(next, offer.salary) : next)
+            }}
           />
         </label>
         {travels && (
@@ -171,6 +191,7 @@ export function Terms({ current, offer, onUse }: Props) {
                 : `${peso(Math.abs(gap), 2)} ${gap > 0 ? 'more' : 'less'} than your current job.`}
             </>
           )}
+          {endsExemption && ' This is above minimum wage, so all basic pay counts for income tax.'}
         </p>
         <div className="actions">
           <button
@@ -179,6 +200,7 @@ export function Terms({ current, offer, onUse }: Props) {
             onClick={() =>
               onUse({
                 salary: count(salary),
+                ...(endsExemption && { kind: 'private' }),
                 ...(travels && {
                   mode: tried.mode,
                   ...(tried.mode === 'hybrid' && { office: String(office) }),

@@ -9,14 +9,18 @@ import { rules, salaryRange } from './rules'
  * Net pay drops slightly each time SSS moves to the next salary credit, so one
  * search across all salaries can miss the first answer. Net pay only rises
  * inside a credit step, so each step is searched on its own.
+ *
+ * A minimum-wage offer cannot go lower, and any raise is taxed in full.
  */
 export function matchingSalary(current: Estimate, offer: Offer): number | null {
-  const { costMonth, totalTime } = estimate(offer)
+  const asOffered = estimate(offer)
+  if (offer.minimumWage && paysAtLeast(asOffered, current)) return offer.salary
+  const { costMonth, totalTime } = asOffered
   const needed = Math.ceil((current.cashYear * totalTime) / current.totalTime)
   const enough = (salary: number) => payroll(salary, offer.bonus).netYear - 12 * costMonth >= needed
 
   const { min, max, step } = rules.sss
-  let low: number = salaryRange.min
+  let low: number = offer.minimumWage ? Math.floor(offer.salary) + 1 : salaryRange.min
   for (let credit: number = min; credit <= max; credit += step) {
     let high = credit === max ? salaryRange.max : credit + step / 2 - 1
     if (high < low) continue

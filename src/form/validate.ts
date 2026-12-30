@@ -1,4 +1,5 @@
 import type { Mode, Offer } from '../engine/estimate'
+import { minimumWageLimit } from '../engine/rules'
 import { count } from '../ui/format'
 import { fieldNames, fieldOf, type FieldName, type Kind, type Side } from './fields'
 
@@ -22,8 +23,9 @@ export function isUsed(field: FieldName, mode: Mode) {
   return true
 }
 
-function check(field: FieldName, text: string): string | null {
-  const { min, max, rule } = fieldOf(field)
+function check(field: FieldName, text: string, minimumWage: boolean): string | null {
+  const { min, max: usual, rule } = fieldOf(field)
+  const max = minimumWage && field === 'salary' ? minimumWageLimit : usual
   const money = rule === 'money' ? '₱' : ''
   const range = `from ${money}${count(min)} to ${money}${count(max)}`
   const thing = rule === 'money' ? 'an amount' : 'a number'
@@ -34,6 +36,8 @@ function check(field: FieldName, text: string): string | null {
       return 'Check the commas, and use at most two decimal places.'
     return `Use numbers only, ${range}.`
   }
+  if (value > max && max !== usual)
+    return `Above ₱${count(max)}, choose Private as the kind of work.`
   if (value < min || value > max) return `Enter ${thing} ${range}.`
   if (rule === 'whole' && !Number.isInteger(value)) return 'Use a whole number.'
   if (rule === 'quarter' && !Number.isInteger(value * 4)) return 'Use steps of 0.25, such as 7.5.'
@@ -43,10 +47,10 @@ function check(field: FieldName, text: string): string | null {
 export function readOffer(side: Side, form: OfferForm): { offer: Offer; problems: Problem[] } {
   const problems: Problem[] = []
   const add = (field: FieldName, message: string) => problems.push({ side, field, message })
-  const offer = { mode: form.mode } as Offer
+  const offer = { mode: form.mode, minimumWage: form.kind === 'minimum' } as Offer
   for (const field of fieldNames) {
     const used = isUsed(field, form.mode)
-    const message = used ? check(field, form[field]) : null
+    const message = used ? check(field, form[field], form.kind === 'minimum') : null
     if (message) add(field, message)
     offer[field] = used ? toNumber(form[field]) : 0
   }

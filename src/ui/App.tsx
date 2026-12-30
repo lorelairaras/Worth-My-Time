@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { estimate } from '../engine/estimate'
 import { rules } from '../engine/rules'
 import { example } from '../form/example'
-import { fieldId, fieldOf, notCovered, sideName, sides, type Side } from '../form/fields'
+import { fieldId, fieldOf, isCovered, notCovered, sideName, sides, type Side } from '../form/fields'
 import { readOffer, type Form, type OfferForm, type Problem } from '../form/validate'
 import { Answer } from './Answer'
 import { Breakdown } from './Breakdown'
@@ -26,7 +26,7 @@ export function App() {
 
   const outside = sides.flatMap((side) => {
     const { kind } = form[side]
-    return kind === 'private' ? [] : [{ side, reason: notCovered[kind] }]
+    return isCovered(kind) ? [] : [{ side, reason: notCovered[kind] }]
   })
   const read = { a: readOffer('a', form.a), b: readOffer('b', form.b) }
   const problems = [...read.a.problems, ...read.b.problems]
@@ -155,7 +155,7 @@ export function App() {
         <p className="print-only">
           Rates: SSS 5% of salary credit up to ₱35,000. PhilHealth 2.5% of pay from ₱10,000 to
           ₱100,000. Pag-IBIG 2% up to ₱200. Income tax table in force since January 2023, with
-          ₱90,000 of bonuses tax-free. Rule set {rules.version}.
+          ₱90,000 of bonuses tax-free. Minimum-wage basic pay is exempt. Rule set {rules.version}.
         </p>
       </footer>
       {answerBelow && (

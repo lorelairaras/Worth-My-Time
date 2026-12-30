@@ -1,9 +1,9 @@
 /**
  * Employee payroll rules for private-sector workers with fixed monthly pay.
- * Sources and review status: docs/rules-register_v1.0.2.md. Amounts are pesos.
+ * Sources and review status: docs/rules-register_v1.1.0.md. Amounts are pesos.
  */
 export const rules = {
-  version: 'PH-2027.01-r1',
+  version: 'PH-2027.01-r2',
   reviewed: '31 December 2026',
   /** Annual income tax: over this amount, tax so far, rate on the excess in percent. */
   tax: [
@@ -21,3 +21,6 @@ export const rules = {
 } as const
 
 export const salaryRange = { min: 10_000, max: 5_000_000 } as const
+
+/** Stops ordinary pay claiming the exemption by mistake. The register says how it was set. */
+export const minimumWageLimit = 30_000

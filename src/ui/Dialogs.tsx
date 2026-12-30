@@ -141,7 +141,9 @@ export function HowItWorks({ onClose }: { onClose: () => void }) {
             Income tax
           </Source>
           : the yearly table in force since January 2023. The first ₱90,000 of 13th month and other
-          bonuses is tax-free.
+          bonuses is tax-free. If you choose Minimum wage, basic pay is not taxed, but after a raise
+          above the minimum all of it counts for income tax. For minimum-wage earners, how the part
+          of bonuses above ₱90,000 is taxed is our assumption, waiting for a payroll review.
         </li>
         <li>
           <Source href="https://bwc.dole.gov.ph/wp-content/uploads/2026/11/LA-21-26-Guidelines-on-the-Payment-of-Thirteenth-Month-Pay.pdf">
@@ -157,11 +159,7 @@ export function HowItWorks({ onClose }: { onClose: () => void }) {
         {rules.version}.
       </p>
       <h3>What it leaves out</h3>
-      <p>
-        Allowances, overtime, holiday pay, loans, part of a year, and more than one employer. It
-        also leaves out the minimum-wage exemption. If you earn minimum wage, your basic pay is free
-        of income tax, but above about ₱22,700 a month this app still takes off a small amount.
-      </p>
+      <p>Allowances, overtime, holiday pay, loans, part of a year, and more than one employer.</p>
       <h3>Your privacy</h3>
       <p>
         There is no account, tracking or saving. Reloading the page clears what you typed. A PDF you

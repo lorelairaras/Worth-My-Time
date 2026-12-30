@@ -203,3 +203,33 @@ test('prints both offers without the controls', async ({ page, browserName }) =>
   const pdf = (await page.pdf({ format: 'A4', preferCSSPageSize: true })).toString('latin1')
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
 })
+
+test('minimum-wage pay is not taxed until the pay goes up', async ({ page }) => {
+  const kind = page.getByRole('combobox', { name: 'New offer Kind of work' })
+  const tax = page
+    .getByRole('row', { name: /^Income tax/ })
+    .getByRole('cell')
+    .last()
+  await field(page, 'New offer', 'Basic pay each month').fill('22,964.58')
+  await expect(tax).toHaveText('−₱31.07')
+  await kind.selectOption('Minimum wage')
+  await expect(tax).toHaveText('₱0.00')
+  await noSeriousProblems(page)
+
+  // The slider's lowest position is the exact pay offered.
+  const slider = page.getByRole('slider', { name: 'Basic pay each month' })
+  await slider.press('ArrowRight')
+  await expect(slider).toHaveAttribute('aria-valuetext', /^₱23,000,/)
+  await slider.press('ArrowLeft')
+  await expect(slider).toHaveAttribute('aria-valuetext', /^₱22,965,/)
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
+
+  await page.getByRole('button', { name: /^Try ₱/ }).click()
+  await expect(page.getByText('This is above minimum wage')).toBeVisible()
+  await page.getByRole('button', { name: 'Use these terms in the offer' }).click()
+  await expect(kind).toHaveValue('private')
+  await expect(tax).not.toHaveText('₱0.00')
+
+  await kind.selectOption('Minimum wage')
+  await expect(page.getByRole('button', { name: /Above ₱30,000, choose Private/ })).toBeVisible()
+})

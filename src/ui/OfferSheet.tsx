@@ -3,6 +3,7 @@ import type { Mode } from '../engine/estimate'
 import {
   fieldId,
   fieldOf,
+  isCovered,
   kinds,
   modes,
   sideName,
@@ -137,7 +138,7 @@ export function OfferSheet({ form, problems, touched, onChange, onLeave }: Props
       <Row
         id="kind"
         label="Kind of work"
-        hint="Private means fixed monthly pay from a company."
+        hint="Private and minimum wage mean fixed monthly pay from a company."
         cell={(side) => (
           <select
             id={fieldId(side, 'kind')}
@@ -186,7 +187,7 @@ export function OfferSheet({ form, problems, touched, onChange, onLeave }: Props
         id="thirteenth"
         label="13th month pay"
         cell={(side) => {
-          if (form[side].kind !== 'private') return <span className="none">Not covered</span>
+          if (!isCovered(form[side].kind)) return <span className="none">Not covered</span>
           const salary = toNumber(form[side].salary)
           return (
             <span className="none">{Number.isNaN(salary) ? 'Needs pay' : peso(salary * 100)}</span>
