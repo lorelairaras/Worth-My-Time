@@ -29,7 +29,11 @@ function check(field: FieldName, text: string): string | null {
   const thing = rule === 'money' ? 'an amount' : 'a number'
   if (!text.trim()) return `Enter ${thing} ${range}.${min === 0 ? ' Use 0 if there is none.' : ''}`
   const value = toNumber(text)
-  if (Number.isNaN(value)) return `Use numbers only, ${range}.`
+  if (Number.isNaN(value)) {
+    if (/^[\d,.]+$/.test(text.trim()))
+      return 'Check the commas, and use at most two decimal places.'
+    return `Use numbers only, ${range}.`
+  }
   if (value < min || value > max) return `Enter ${thing} ${range}.`
   if (rule === 'whole' && !Number.isInteger(value)) return 'Use a whole number.'
   if (rule === 'quarter' && !Number.isInteger(value * 4)) return 'Use steps of 0.25, such as 7.5.'

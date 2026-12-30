@@ -61,7 +61,13 @@ export function OfferSheet({ form, problems, touched, onChange, onLeave }: Props
     const id = fieldId(side, name)
     const problem = problems.find((p) => p.side === side && p.field === name)
     const message = touched.has(id) ? problem?.message : undefined
-    const describedBy = [hint && `hint-${name}`, message && `${id}-error`].filter(Boolean).join(' ')
+    const describedBy = [
+      (unit || rule === 'money') && `${id}-unit`,
+      hint && `hint-${name}`,
+      message && `${id}-error`,
+    ]
+      .filter(Boolean)
+      .join(' ')
     return (
       <>
         <span className={`box ${message ? 'box-wrong' : ''}`}>
@@ -81,7 +87,14 @@ export function OfferSheet({ form, problems, touched, onChange, onLeave }: Props
               onLeave(id)
             }}
           />
-          {unit && <span className="unit">{unit}</span>}
+          {unit && (
+            <span className="unit" aria-hidden="true">
+              {unit}
+            </span>
+          )}
+          <span className="sr" id={`${id}-unit`}>
+            {rule === 'money' ? 'pesos' : unit === 'min' ? 'minutes' : unit}
+          </span>
         </span>
         {message && (
           <span className="error" id={`${id}-error`}>
@@ -173,6 +186,7 @@ export function OfferSheet({ form, problems, touched, onChange, onLeave }: Props
         id="thirteenth"
         label="13th month pay"
         cell={(side) => {
+          if (form[side].kind !== 'private') return <span className="none">Not covered</span>
           const salary = toNumber(form[side].salary)
           return (
             <span className="none">{Number.isNaN(salary) ? 'Needs pay' : peso(salary * 100)}</span>

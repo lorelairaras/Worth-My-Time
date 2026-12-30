@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 
-// The built page may load only its own files and may not connect anywhere, so a
-// salary cannot leave the browser even if a dependency tried to send it.
+// The built page may load only its own files, and scripts may not open connections
+// or submit forms. It is a second barrier: no code here sends anything.
 const policy = [
   "default-src 'none'",
   "script-src 'self'",

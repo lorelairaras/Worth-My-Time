@@ -25,7 +25,7 @@
   box-sizing: border-box;
 }
 html {
-  scroll-padding: 64px 0 88px;
+  scroll-padding: 5rem 0 6rem;
 }
 body,
 h1,
@@ -215,6 +215,9 @@ select {
   color: var(--ink);
   text-overflow: ellipsis;
 }
+.box {
+  position: relative;
+}
 .box input {
   flex: 1;
   width: 100%;
@@ -335,6 +338,7 @@ select {
   text-align: left;
 }
 .figures thead th {
+  white-space: nowrap;
   font-size: 0.94rem;
   font-weight: 640;
 }
@@ -445,6 +449,9 @@ select {
   padding: 16px 0;
   border-bottom: 1px solid var(--rule);
 }
+.asks + p {
+  margin-top: 16px;
+}
 .asks dt {
   font-size: 1.7rem;
   font-weight: 720;
@@ -473,6 +480,17 @@ input[type='range'] {
   background: none;
   appearance: none;
   cursor: pointer;
+}
+input[type='range']:focus-visible {
+  outline: 0;
+}
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+input[type='range']:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }
 input[type='range']::-webkit-slider-runnable-track {
   height: 4px;
@@ -632,6 +650,7 @@ dialog {
   width: min(640px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   padding: 0 28px 28px;
+  scroll-padding-top: 5.5rem;
   border: 0;
   border-radius: 6px;
   color: var(--ink);
@@ -762,7 +781,6 @@ dialog .actions {
   .entry,
   .terms,
   .figures,
-  .note,
   .months,
   .answer .actions,
   .peek,
@@ -793,6 +811,9 @@ dialog .actions {
   }
   .print-only {
     display: table-row-group;
+  }
+  p.print-only {
+    display: block;
   }
   .breakdown table {
     max-width: none;

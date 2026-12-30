@@ -151,7 +151,9 @@ export function HowItWorks({ onClose }: { onClose: () => void }) {
         </li>
       </ul>
       <p>
-        Checked on {rules.reviewed}. No newer schedule for 2027 was found by then. Rule set{' '}
+        On {rules.reviewed}, the SSS, Pag-IBIG and tax figures were read in official documents.
+        PhilHealth's rate was confirmed only through other published guides, and the latest 13th
+        month advisory could not be opened. No newer schedule for 2027 was found. Rule set{' '}
         {rules.version}.
       </p>
       <h3>What it leaves out</h3>

@@ -14,6 +14,8 @@ interface Props {
 const column = 18
 const hour = 9
 const space = 2
+/** Extra room under travel, so it stands apart without relying on colour. */
+const seam = 5
 
 /** Heights of stacked blocks for a number of hours. The last one may be part of an hour. */
 const blocks = (total: number) =>
@@ -22,7 +24,7 @@ const blocks = (total: number) =>
 /** A column for each workday and a block for each hour, with travel stacked on work. */
 export function MonthBlocks(p: Props) {
   const travels = p.officeDays > 0 ? p.travelHours : 0
-  const height = (p.workHours + travels) * hour
+  const height = (p.workHours + travels) * hour + (travels ? seam : 0)
   const work = blocks(p.workHours)
   const travel = blocks(travels)
   const block = (day: number, from: number, size: number, className: string) => (
@@ -30,7 +32,7 @@ export function MonthBlocks(p: Props) {
       key={`${className}${from}`}
       className={className}
       x={day * column}
-      y={height - (from + size) * hour + space / 2}
+      y={height - (from + size) * hour + space / 2 - (className === 'travel' ? seam : 0)}
       width={column - space}
       height={Math.max(0.5, size * hour - space)}
     />

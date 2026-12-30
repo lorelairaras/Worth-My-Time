@@ -8,7 +8,15 @@ export const monthlyCash = (job: Estimate): Centavos => Math.round(job.regularCa
 const gap = (centavos: Centavos) =>
   peso(Math.abs(centavos), Math.abs(centavos) < 100 && centavos !== 0 ? 2 : 0)
 
+/** Cash per hour means nothing for a loss: more hours would make it look smaller. */
+export const losesMoney = (job: Estimate) => job.cashYear <= 0
+
 export function verdict(a: Estimate, b: Estimate): string {
+  if (losesMoney(a) && losesMoney(b))
+    return 'With these numbers, both jobs cost you more than they pay.'
+  if (losesMoney(b)) return 'With these numbers, the new offer costs you more than it pays.'
+  if (losesMoney(a))
+    return 'With these numbers, your current job costs you more than it pays. The new offer leaves you ahead.'
   const month = monthlyCash(b) - monthlyCash(a)
   const hour = b.hourly - a.hourly
   const hourGap = peso(Math.abs(hour), 2)
@@ -28,7 +36,7 @@ export function shortVerdict(a: Estimate, b: Estimate) {
   const sign = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '')
   return {
     month: `${sign(month)}${gap(month)}`,
-    hour: `${sign(hour)}${peso(Math.abs(hour), 2)}`,
+    hour: losesMoney(a) || losesMoney(b) ? null : `${sign(hour)}${peso(Math.abs(hour), 2)}`,
   }
 }
 
@@ -47,18 +55,22 @@ export function summary(a: Estimate, b: Estimate, withAmounts: boolean): string 
   ]
   if (withAmounts)
     lines.push(
-      `After tax, contributions and work costs, I would keep ${peso(monthlyCash(b))} a month instead of ${peso(monthlyCash(a))}.`,
+      `After tax, contributions and work costs, I would keep ${peso(monthlyCash(b))} a month instead of ${peso(monthlyCash(a))}.`
+    )
+  const comparable = !losesMoney(a) && !losesMoney(b)
+  if (comparable && withAmounts)
+    lines.push(
       `Counting travel, each hour would earn ${peso(b.hourly, 2)} instead of ${peso(a.hourly, 2)}.`
     )
-  else if (a.cashYear > 0 && b.cashYear > 0)
+  else if (comparable)
     lines.push(
       `After tax, work costs and travel time, each hour would earn ${change(a.hourly, b.hourly)}.`
     )
-  const time = ((b.totalTime - a.totalTime) * 12) / 60
+  const time = Math.round(((b.totalTime - a.totalTime) * 12) / 60)
   lines.push(
     time === 0
-      ? 'Both take the same time.'
-      : `It would take ${count(Math.abs(time), 0)} ${time > 0 ? 'more' : 'fewer'} hours a year.`,
+      ? 'Both take about the same time.'
+      : `It would take ${count(Math.abs(time))} ${time > 0 ? 'more' : 'fewer'} ${Math.abs(time) === 1 ? 'hour' : 'hours'} a year.`,
     'Estimated with Worth My Time PH.'
   )
   return lines.join('\n')

@@ -3,7 +3,7 @@ import { estimate } from '../../src/engine/estimate'
 import { example } from '../../src/form/example'
 import { readOffer, tidy, toNumber, type OfferForm } from '../../src/form/validate'
 import { peso } from '../../src/ui/format'
-import { summary, verdict } from '../../src/ui/words'
+import { shortVerdict, summary, verdict } from '../../src/ui/words'
 import { onsite, remote } from './offers'
 
 const read = (change: Partial<OfferForm>) => readOffer('b', { ...example.b, ...change })
@@ -74,6 +74,34 @@ describe('wording', () => {
   })
   it('gives no percentage when a job loses money', () => {
     expect(summary(estimate({ ...remote, other: 90_000 }), b, false)).not.toContain('each hour')
+  })
+  it('does not compare hourly pay when a job loses money', () => {
+    const lossA = estimate({ ...onsite, salary: 20_000, other: 30_000, minutes: 0 })
+    const lossB = estimate({ ...onsite, salary: 20_000, other: 30_000, minutes: 180 })
+    expect(verdict(lossA, lossB)).toBe('With these numbers, both jobs cost you more than they pay.')
+    expect(verdict(a, lossB)).toContain('the new offer costs you more than it pays')
+    expect(verdict(lossA, b)).toContain('your current job costs you more than it pays')
+    expect(shortVerdict(a, lossB).hour).toBeNull()
+    expect(summary(lossA, lossB, true)).not.toContain('each hour')
+  })
+  it('does not report a rounding-size time difference', () => {
+    const oneDay = { ...onsite, mode: 'hybrid', office: 1 } as const
+    const near = summary(
+      estimate({ ...oneDay, minutes: 1 }),
+      estimate({ ...oneDay, minutes: 2 }),
+      false
+    )
+    expect(near).toContain('about the same time')
+    const hour = summary(
+      estimate({ ...oneDay, minutes: 0 }),
+      estimate({ ...oneDay, minutes: 5 }),
+      false
+    )
+    expect(hour).toContain('1 more hour a year')
+  })
+  it('explains misplaced commas and extra decimals', () => {
+    expect(read({ salary: '45,00' }).problems[0]?.message).toContain('Check the commas')
+    expect(read({ salary: 'abc' }).problems[0]?.message).toContain('Use numbers only')
   })
   it('never prints a negative zero', () => {
     expect([peso(-20), peso(-20, 2), peso(-150_000)]).toEqual(['₱0', '−₱0.20', '−₱1,500'])

@@ -82,6 +82,56 @@ test('sliders work from the keyboard and can update the offer', async ({ page })
   await expect(page.locator('#answer')).toBeFocused()
 })
 
+test('only suggests terms that would really match', async ({ page }) => {
+  const terms = page.locator('.terms')
+  await expect(terms).toContainText('would match that with either of these')
+  await page.getByRole('button', { name: 'Try ₱63,933' }).click()
+  await expect(page.getByRole('slider', { name: /Basic pay/ })).toHaveAttribute(
+    'aria-valuetext',
+    /₱63,933, ₱230\.58 per hour/
+  )
+  await expect(page.getByRole('slider', { name: /Basic pay/ })).toBeFocused()
+  // Changing HMO does not affect these terms, so the sliders keep their place.
+  await field(page, 'New offer', 'HMO value each year').fill('30000')
+  await expect(terms.getByText('₱63,933', { exact: true })).toBeVisible()
+
+  await field(page, 'New offer', 'Basic pay each month').fill('30000')
+  await expect(terms).toContainText('would match that with this:')
+  await expect(terms).toContainText('Fewer onsite days would not be enough')
+
+  await field(page, 'Current job', 'Basic pay each month').fill('5000000')
+  await expect(terms).toContainText('No basic pay up to ₱5 million would match')
+
+  await field(page, 'Current job', 'Basic pay each month').fill('20249')
+  await field(page, 'New offer', 'Basic pay each month').fill('20250')
+  await choose(page, 'New offer', 'Remote')
+  await field(page, 'New offer', 'Other costs each month').fill('1500')
+  await expect(terms).toContainText('just past a step in SSS contributions')
+  await expect(terms).not.toContainText('already matches')
+})
+
+test('sliders restart when the current job changes', async ({ page }) => {
+  const pay = page.getByRole('slider', { name: /Basic pay/ })
+  await field(page, 'Current job', 'Basic pay each month').fill('200000')
+  await pay.focus()
+  await page.keyboard.press('End')
+  await expect(pay).toHaveAttribute('aria-valuetext', /^₱[23]\d\d,/)
+  await field(page, 'Current job', 'Basic pay each month').fill('45000')
+  await expect(pay).toHaveAttribute('aria-valuetext', /^₱60,000,/)
+})
+
+test('a job at a loss has no hourly figure', async ({ page }) => {
+  await field(page, 'New offer', 'Other costs each month').fill('90000')
+  await expect(verdict(page)).toContainText('costs you more than it pays')
+  await expect(page.locator('.figures')).toContainText('At a loss')
+  await expect(page.locator('.tried')).toContainText('costs you more than it pays')
+})
+
+test('screen readers hear units', async ({ page }) => {
+  await expect(field(page, 'New offer', 'Travel time')).toHaveAccessibleDescription(/^minutes/)
+  await expect(field(page, 'New offer', 'Fare or fuel')).toHaveAccessibleDescription(/^pesos/)
+})
+
 test('the shared summary hides pay until asked', async ({ page }) => {
   await page.getByRole('button', { name: 'Share a summary' }).click()
   const text = page.locator('.share-text')

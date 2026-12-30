@@ -3,7 +3,7 @@ import type { Estimate, Offer } from '../engine/estimate'
 import { sideName, sides, type Side } from '../form/fields'
 import { hours, peso } from './format'
 import { MonthBlocks } from './MonthBlocks'
-import { monthlyCash } from './words'
+import { losesMoney, monthlyCash } from './words'
 
 interface Props {
   a: Estimate
@@ -38,7 +38,7 @@ export function Answer({ a, b, offers, onShare }: Props) {
           <tr>
             <th scope="row">Earned per hour, with travel</th>
             {sides.map((s) => (
-              <td key={s}>{peso(jobs[s].hourly, 2)}</td>
+              <td key={s}>{losesMoney(jobs[s]) ? 'At a loss' : peso(jobs[s].hourly, 2)}</td>
             ))}
           </tr>
         </tbody>

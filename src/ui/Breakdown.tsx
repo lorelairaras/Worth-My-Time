@@ -1,7 +1,8 @@
 import type { Estimate } from '../engine/estimate'
-import { fieldNames, fieldOf, modes, sideName, sides, type Side } from '../form/fields'
+import { fieldNames, fieldOf, kinds, modes, sideName, sides, type Side } from '../form/fields'
 import { isUsed, type Form } from '../form/validate'
 import { hours, peso, plural } from './format'
+import { losesMoney } from './words'
 
 type Line = [label: string, value: (job: Estimate) => string, total?: 'total']
 const money =
@@ -42,7 +43,7 @@ const groups: [string, Line[]][] = [
       ['Work', (j) => hours(j.workTime)],
       ['Travel', (j) => hours(j.commuteTime)],
       ['Total', (j) => hours(j.totalTime), 'total'],
-      ['Earned per hour', money((j) => j.hourly), 'total'],
+      ['Earned per hour', (j) => (losesMoney(j) ? 'At a loss' : peso(j.hourly, 2)), 'total'],
     ],
   ],
 ]
@@ -68,6 +69,12 @@ export function Breakdown({ a, b, form }: Record<Side, Estimate> & { form: Form 
             <th className="group" colSpan={3} scope="rowgroup">
               What was entered
             </th>
+          </tr>
+          <tr>
+            <th scope="row">Kind of work</th>
+            {sides.map((s) => (
+              <td key={s}>{kinds[form[s].kind]}</td>
+            ))}
           </tr>
           <tr>
             <th scope="row">Onsite days each month</th>

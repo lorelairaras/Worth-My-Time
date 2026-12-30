@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { estimate } from '../engine/estimate'
+import { rules } from '../engine/rules'
 import { example } from '../form/example'
 import { fieldId, fieldOf, notCovered, sideName, sides, type Side } from '../form/fields'
 import { readOffer, type Form, type OfferForm, type Problem } from '../form/validate'
@@ -132,7 +133,7 @@ export function App() {
         {jobs && (
           <>
             <Terms
-              key={JSON.stringify(read)}
+              key={JSON.stringify([jobs.a.cashYear, jobs.a.totalTime, { ...read.b.offer, hmo: 0 }])}
               current={jobs.a}
               offer={read.b.offer}
               onUse={(part) => {
@@ -151,6 +152,11 @@ export function App() {
           December 2026. No payroll professional has reviewed it. Confirm an offer with the
           employer.
         </p>
+        <p className="print-only">
+          Rates: SSS 5% of salary credit up to ₱35,000. PhilHealth 2.5% of pay from ₱10,000 to
+          ₱100,000. Pag-IBIG 2% up to ₱200. Income tax table in force since January 2023, with
+          ₱90,000 of bonuses tax-free. Rule set {rules.version}.
+        </p>
       </footer>
       {answerBelow && (
         <a className="peek" href="#answer">
@@ -159,9 +165,11 @@ export function App() {
               <span>
                 <b>{short.month}</b> a month
               </span>
-              <span>
-                <b>{short.hour}</b> an hour
-              </span>
+              {short.hour && (
+                <span>
+                  <b>{short.hour}</b> an hour
+                </span>
+              )}
             </>
           ) : (
             <span>{outside.length ? 'Not covered yet' : 'Check your entries'}</span>

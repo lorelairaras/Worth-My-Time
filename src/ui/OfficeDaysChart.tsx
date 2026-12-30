@@ -15,6 +15,9 @@ export function OfficeDaysChart({ points, reference, selected, onSelect }: Props
   const bottom = Math.min(...values)
   const share = (n: number) => (n / (top - bottom || 1)) * 100
   const zero = share(-bottom)
+  const first = points[0]?.hourly ?? 0
+  const last = points.at(-1)?.hourly ?? 0
+  const trend = last < first ? 'falls' : last > first ? 'rises' : 'stays the same,'
   const passing = points.filter((p) => p.keepsUp).length
   return (
     <figure className="chart">
@@ -24,7 +27,7 @@ export function OfficeDaysChart({ points, reference, selected, onSelect }: Props
       <div
         className="plot"
         role="img"
-        aria-label={`Hourly pay falls from ${peso(points[0]?.hourly ?? 0, 2)} with no onsite days to ${peso(points.at(-1)?.hourly ?? 0, 2)} with every day onsite. ${plural(passing, 'choice')} of ${points.length} match or beat ${peso(reference, 2)}.`}
+        aria-label={`Hourly pay ${trend} from ${peso(first, 2)} with no onsite days to ${peso(last, 2)} with every day onsite. ${plural(passing, 'choice')} of ${points.length} match or beat ${peso(reference, 2)}.`}
       >
         {points.map(({ days, hourly, keepsUp }) => (
           <div
