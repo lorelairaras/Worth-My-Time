@@ -1,0 +1,81 @@
+import { describe, expect, it, test } from 'vitest'
+import { estimate } from '../../src/engine/estimate'
+import { example } from '../../src/form/example'
+import { readOffer, tidy, toNumber, type OfferForm } from '../../src/form/validate'
+import { peso } from '../../src/ui/format'
+import { summary, verdict } from '../../src/ui/words'
+import { onsite, remote } from './offers'
+
+const read = (change: Partial<OfferForm>) => readOffer('b', { ...example.b, ...change })
+const fieldsWrong = (change: Partial<OfferForm>) => read(change).problems.map((p) => p.field)
+
+describe('reading the form', () => {
+  it('turns the example into the two test offers', () => {
+    const { offer, problems } = readOffer('a', example.a)
+    expect(problems).toEqual([])
+    expect(estimate(offer).cashYear).toBe(estimate(remote).cashYear)
+    expect(estimate(read({}).offer).cashYear).toBe(estimate(onsite).cashYear)
+  })
+  test.each(['', ' ', 'abc', '-5', '1e5', '45,00', '45.123', '₱45000', '9,999', '5,000,001'])(
+    'rejects %j as a salary',
+    (salary) => {
+      expect(fieldsWrong({ salary })).toEqual(['salary'])
+    }
+  )
+  test.each([
+    ['45000', 45_000],
+    ['45,000.50', 45_000.5],
+    [' 45,000 ', 45_000],
+  ])('accepts %j', (text, value) => {
+    expect(toNumber(text)).toBe(value)
+  })
+  it('limits days and hours', () => {
+    expect(fieldsWrong({ days: '22.5' })).toEqual(['days'])
+    expect(fieldsWrong({ hours: '7.3' })).toEqual(['hours'])
+    expect(fieldsWrong({ hours: '7.75' })).toEqual([])
+    expect(fieldsWrong({ hours: '23' })).toEqual(['minutes'])
+  })
+  it('needs fewer onsite days than workdays for hybrid', () => {
+    expect(fieldsWrong({ mode: 'hybrid', office: '22' })).toEqual(['office'])
+    expect(fieldsWrong({ mode: 'hybrid', office: '21' })).toEqual([])
+  })
+  it('ignores travel fields that remote work hides', () => {
+    const { offer, problems } = read({ mode: 'remote', minutes: 'x', fare: '', office: '99' })
+    expect(problems).toEqual([])
+    expect([offer.minutes, offer.fare, offer.office]).toEqual([0, 0, 0])
+  })
+  it('adds separators only to complete values', () => {
+    expect([tidy('60000'), tidy('60000.5'), tidy('6o')]).toEqual(['60,000', '60,000.5', '6o'])
+  })
+})
+
+describe('wording', () => {
+  const a = estimate(remote)
+  const b = estimate(onsite)
+  it('says so when month and hour disagree', () => {
+    expect(verdict(a, b)).toBe(
+      'The new offer leaves you ₱5,500 more each month, but pays ₱15.44 less per hour.'
+    )
+    expect(verdict(b, a)).toBe(
+      'The new offer leaves you ₱5,500 less each month, but pays ₱15.44 more per hour.'
+    )
+    expect(verdict(a, estimate({ ...onsite, mode: 'hybrid' }))).toContain(
+      'more each month and pays'
+    )
+    expect(verdict(a, a)).toContain('Both jobs')
+  })
+  it('leaves every peso amount out of the private summary', () => {
+    const text = summary(a, b, false)
+    expect(text).not.toMatch(/₱|45|60|230|215/)
+    expect(text).toContain('33% more')
+    expect(text).toContain('6.7% less')
+    expect(text).toContain('528 more hours a year')
+    expect(summary(a, b, true)).toContain('₱60,000')
+  })
+  it('gives no percentage when a job loses money', () => {
+    expect(summary(estimate({ ...remote, other: 90_000 }), b, false)).not.toContain('each hour')
+  })
+  it('never prints a negative zero', () => {
+    expect([peso(-20), peso(-20, 2), peso(-150_000)]).toEqual(['₱0', '−₱0.20', '−₱1,500'])
+  })
+})
