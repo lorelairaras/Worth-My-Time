@@ -1,0 +1,130 @@
+import { describe, expect, it, test } from 'vitest'
+import { estimate, paysAtLeast, withOfficeDays, type Offer } from '../../src/engine/estimate'
+import { incomeTax, payroll } from '../../src/engine/payroll'
+import { byOfficeDays, matchingSalary, mostOfficeDays } from '../../src/engine/solve'
+import { onsite, remote } from './offers'
+
+const a = estimate(remote)
+const b = estimate(onsite)
+
+describe('income tax', () => {
+  test.each([
+    [250_000, 0, 15],
+    [400_000, 22_500, 20],
+    [800_000, 102_500, 25],
+    [2_000_000, 402_500, 30],
+    [8_000_000, 2_202_500, 35],
+  ])('at ₱%d and ₱100 above it', (from, owed, rate) => {
+    expect(incomeTax(from * 100)).toBe(owed * 100)
+    expect(incomeTax((from + 100) * 100)).toBe((owed + rate) * 100)
+  })
+  it('meets at each bracket edge without a jump', () => {
+    for (const edge of [250_000, 400_000, 800_000, 2_000_000, 8_000_000])
+      expect(Math.abs(incomeTax(edge * 100) - incomeTax(edge * 100 - 1))).toBeLessThanOrEqual(1)
+  })
+  it('is zero for pay near the minimum wage', () => {
+    expect(payroll(20_000).taxYear).toBe(0)
+  })
+})
+
+describe('contributions', () => {
+  it('moves SSS up at every midpoint and stops at the ceiling', () => {
+    expect(payroll(5_000).sss).toBe(25_000)
+    for (let pay = 5_250; pay <= 34_750; pay += 500) {
+      expect(payroll(pay - 0.01).sss).toBe((pay - 250) * 5)
+      expect(payroll(pay).sss).toBe((pay + 250) * 5)
+    }
+    expect(payroll(100_000).sss).toBe(175_000)
+  })
+  it('applies the PhilHealth floor and ceiling', () => {
+    expect([9_000, 45_000, 100_000, 150_000].map((s) => payroll(s).philHealth)).toEqual([
+      25_000, 112_500, 250_000, 250_000,
+    ])
+  })
+  it('applies both Pag-IBIG rates and the cap', () => {
+    expect([1_500, 2_000, 10_000, 90_000].map((s) => payroll(s).pagIbig)).toEqual([
+      1_500, 4_000, 20_000, 20_000,
+    ])
+  })
+})
+
+describe('bonuses', () => {
+  it('shares one exclusion between 13th month and other bonuses', () => {
+    expect(payroll(60_000, 30_000).taxableBonus).toBe(0)
+    const p = payroll(60_000, 31_000)
+    expect([p.taxableBonus, p.bonusTax, p.bonusNet]).toEqual([100_000, 20_000, 9_080_000])
+  })
+  it('taxes a 13th month above the exclusion', () => {
+    expect(payroll(110_000).taxableBonus).toBe(2_000_000)
+  })
+})
+
+describe('estimates', () => {
+  it('matches the remote example worked by hand', () => {
+    expect([a.contributions, a.taxYear, a.costMonth, a.commuteTime, a.cashYear, a.hourly]).toEqual([
+      307_500, 4_312_000, 150_000, 0, 48_698_000, 23_058,
+    ])
+  })
+  it('matches the onsite example worked by hand', () => {
+    expect([b.taxYear, b.costMonth, b.commuteTime, b.cashYear, b.hourly]).toEqual([
+      7_822_000, 770_000, 2_640, 56_798_000, 21_514,
+    ])
+    expect((b.regularCashYear - a.regularCashYear) / 12).toBe(550_000)
+  })
+  it('charges travel, food and time only on onsite days', () => {
+    const h = estimate({ ...onsite, mode: 'hybrid' })
+    expect([h.commuteTime, h.mealsMonth, h.fareMonth, h.hourly]).toEqual([
+      960, 120_000, 160_000, 27_204,
+    ])
+  })
+  it('keeps HMO out of cash, tax and matching terms', () => {
+    const none = estimate({ ...onsite, hmo: 0 })
+    expect([none.cashYear, none.taxYear, none.hourly]).toEqual([b.cashYear, b.taxYear, b.hourly])
+  })
+  it('accounts for every centavo in a year, including losses', () => {
+    for (const salary of [10_000, 20_249.99, 34_750, 90_000, 155_000, 5_000_000]) {
+      const x = estimate({ ...onsite, salary, other: 20_000, bonus: 12_345.67 })
+      expect(x.cashYear).toBe(
+        13 * x.basic + x.otherBonus - x.taxYear - 12 * (x.contributions + x.costMonth)
+      )
+      if (salary === 10_000) expect(x.cashYear).toBeLessThan(0)
+    }
+  })
+})
+
+describe('matching terms', () => {
+  it('finds the first whole peso that keeps the hourly pay', () => {
+    expect(matchingSalary(a, onsite)).toBe(63_933)
+    expect(paysAtLeast(estimate({ ...onsite, salary: 63_933 }), a)).toBe(true)
+    expect(paysAtLeast(estimate({ ...onsite, salary: 63_932 }), a)).toBe(false)
+  })
+  it('is not fooled by the drop at an SSS step', () => {
+    const job: Offer = { ...remote, salary: 20_249 }
+    expect(payroll(20_250).netYear).toBeLessThan(payroll(20_249).netYear)
+    expect(matchingSalary(estimate(job), job)).toBe(20_249)
+  })
+  it('agrees with checking every salary in turn', () => {
+    for (const salary of [15_300, 24_700, 31_250, 40_010]) {
+      const current = estimate({ ...remote, salary })
+      const found = matchingSalary(current, onsite)
+      let first = 10_000
+      while (!paysAtLeast(estimate({ ...onsite, salary: first }), current)) first++
+      expect(found).toBe(first)
+    }
+  })
+  it('gives up above the supported range', () => {
+    const rich = estimate({ ...remote, salary: 5_000_000 })
+    expect(matchingSalary(rich, onsite)).toBeNull()
+  })
+  it('finds the most onsite days', () => {
+    expect(mostOfficeDays(a, onsite)).toBe(17)
+    expect(mostOfficeDays(a, { ...onsite, salary: 12_000 })).toBeNull()
+    expect(mostOfficeDays(a, { ...onsite, salary: 120_000 })).toBe(22)
+  })
+  it('covers no onsite days through every workday', () => {
+    const points = byOfficeDays(a, onsite)
+    expect(points.map((p) => p.days)).toEqual(Array.from({ length: 23 }, (_, i) => i))
+    expect(points[22]?.hourly).toBe(b.hourly)
+    expect(withOfficeDays(onsite, 0).mode).toBe('remote')
+  })
+})
