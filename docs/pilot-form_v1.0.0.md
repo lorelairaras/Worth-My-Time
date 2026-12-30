@@ -1,0 +1,112 @@
+# Trying out Worth My Time PH
+
+**Version:** v1.0.0
+**Date:** 2026-12-31
+
+**Code:** ________ (please do not write your name)
+
+## 1. Before we start
+
+We are testing an app that compares two job offers. It takes about 30 minutes.
+
+- You will try four small tasks with made-up jobs. We are testing the app, not you.
+- We write down what you do, what you say and what device you use. We do not record you.
+- We do not ask what you earn. Please do not tell us or type it in.
+- Your notes carry a code, not your name. We may publish totals and the problems we find, but nothing that identifies you.
+- Your name and contact details are kept separately and deleted by: **[Owner: add date]**
+- Your session notes are deleted by: **[Owner: add date]**
+- You can skip a question or stop at any time, without giving a reason. You can also ask to see, correct or delete your notes, as long as we can still match them to you.
+- Questions about your information: **[Owner: add name and email]**
+- No payroll professional has checked the app's figures yet. Please do not use them for a real decision.
+
+☐ I am 18 or older.
+☐ I have read this, or it was read to me, and I agree to take part.
+
+Date: ________
+
+## 2. Job cards
+
+*Cut these out and hand them over one at a time.*
+
+### Card A: your job now
+
+| | |
+|---|---|
+| Kind of work | Private |
+| Basic pay | ₱32,000 a month |
+| Where you work | Hybrid: 8 onsite days a month |
+| Workdays | 22 a month |
+| Hours | 8 each workday |
+| Travel | 60 minutes there and back |
+| Fare | ₱100 there and back |
+| Extra food on onsite days | ₱120 a day |
+| Internet and power for work | ₱800 a month |
+| Bonuses besides 13th month | None |
+| HMO | Would cost you ₱10,000 a year to buy |
+
+---
+
+### Card B: the new offer
+
+| | |
+|---|---|
+| Kind of work | Private |
+| Basic pay | ₱40,000 a month |
+| Where you work | Onsite every workday |
+| Workdays | 22 a month |
+| Hours | 9 each workday |
+| Travel | 150 minutes there and back |
+| Fare | ₱180 there and back |
+| Extra food on onsite days | ₱150 a day |
+| Other costs | None |
+| Bonuses besides 13th month | ₱10,000 a year |
+| HMO | Would cost you ₱12,000 a year to buy |
+
+---
+
+### Card C: the company calls back
+
+They can offer hybrid work: **8 onsite days a month**. Everything else stays the same.
+
+---
+
+## 3. What you thought
+
+Please fill this in on your own. Honest answers help most.
+
+| Circle one number | Strongly disagree | | | | Strongly agree |
+|---|:---:|:---:|:---:|:---:|:---:|
+| The app was easy to use | 1 | 2 | 3 | 4 | 5 |
+| I understood what the answer meant | 1 | 2 | 3 | 4 | 5 |
+| I could tell where the numbers came from | 1 | 2 | 3 | 4 | 5 |
+| It would help me with a real job offer | 1 | 2 | 3 | 4 | 5 |
+
+**What was hardest?**
+
+____________________________________________________________
+
+**What would you change first?**
+
+____________________________________________________________
+
+**Is there anything that would stop you from using it?**
+
+____________________________________________________________
+
+**About you. Skip any you like.**
+
+| | |
+|---|---|
+| I travel more than one hour a day for work | ☐ Yes ☐ No |
+| I looked at a job offer in the past year | ☐ Yes ☐ No |
+| The phone I use most | ☐ Android ☐ iPhone ☐ Other |
+| I work or look for work in Metro Manila | ☐ Yes ☐ No |
+| I often use spreadsheets or finance apps | ☐ Yes ☐ No |
+
+Thank you.
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| v1.0.0 | 2026-12-31 | First version |

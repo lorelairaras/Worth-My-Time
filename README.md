@@ -15,6 +15,8 @@ npm ci
 npm run dev
 ```
 
+If Windows PowerShell blocks `npm`, type `npm.cmd` instead.
+
 | Command            | What it does                                                                  |
 | ------------------ | ----------------------------------------------------------------------------- |
 | `npm run build`    | Checks types and writes the static site to `dist/`                            |
@@ -34,6 +36,7 @@ npm run dev
 - [Product specification](docs/product-spec_v1.1.0.md): scope, architecture, design and launch steps
 - [Payroll rules register](docs/rules-register_v1.1.0.md): every rate, its source and how it was checked
 - [Payroll review pack](docs/payroll-review-pack_v1.2.2.md): 13 cases and 11 questions for a payroll professional
+- [Pilot plan](docs/pilot-plan_v1.1.1.md): how to test the app with 10 job seekers, with a session script and form
 - [QA record](docs/qa-record_v1.2.0.md): what was tested, what was found and what is still open
 
 ## Privacy
