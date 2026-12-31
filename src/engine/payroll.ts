@@ -44,6 +44,8 @@ export interface Payroll {
   netYear: Centavos
   /** Net pay dips slightly each time this moves up a step. Zero without SSS. */
   sssCredit: number
+  /** Net pay also dips where this goes up. */
+  pagIbigPercent: number
 }
 
 /** Optional pay on top of basic. Pesos a month, except months of extra pay a year. */
@@ -64,7 +66,8 @@ const philHealthShare = (basic: Centavos, percent: number) => {
 
 const pagIbigShare = (pay: Centavos) => {
   const { lowPay, max, lowPercent, percent } = rules.pagIbig
-  return percentOf(Math.min(pay, toCentavos(max)), pay <= toCentavos(lowPay) ? lowPercent : percent)
+  const pagIbigPercent = pay <= toCentavos(lowPay) ? lowPercent : percent
+  return { pagIbig: percentOf(Math.min(pay, toCentavos(max)), pagIbigPercent), pagIbigPercent }
 }
 
 type Parts = Pick<
@@ -80,6 +83,7 @@ type Parts = Pick<
   | 'governmentBonus'
   | 'otherBonus'
   | 'sssCredit'
+  | 'pagIbigPercent'
 >
 
 /** Adds tax and totals. `taxed` is monthly pay that counts for tax, before contributions. */
@@ -133,7 +137,7 @@ export function payroll(
       sss: credit * rules.sss.percent,
       gsis: 0,
       philHealth: philHealthShare(basic, rules.philHealth.percent),
-      pagIbig: pagIbigShare(allPay),
+      ...pagIbigShare(allPay),
       thirteenth: basic,
       governmentBonus: 0,
       otherBonus,
@@ -158,7 +162,7 @@ export function governmentPay(monthlyBasic: number, annualBonus = 0): Payroll {
       sss: 0,
       gsis: percentOf(basic, gsisPercent),
       philHealth: philHealthShare(basic, rules.philHealth.percent),
-      pagIbig: pagIbigShare(basic),
+      ...pagIbigShare(basic),
       thirteenth: 0,
       governmentBonus,
       otherBonus,
@@ -201,5 +205,6 @@ export function freelancePay(monthlyIncome: number): Payroll {
     bonusNet: 0,
     netYear,
     sssCredit: credit,
+    pagIbigPercent,
   }
 }

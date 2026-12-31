@@ -115,6 +115,33 @@ describe('matching terms', () => {
       expect(found).toBe(first)
     }
   })
+  it('is not fooled by the drop where the Pag-IBIG rate doubles', () => {
+    // Pag-IBIG goes from 1% to 2% above ₱1,500 a month, which two days at ₱750 reach exactly.
+    const job: Offer = { ...remote, work: 'daily', days: 2, salary: 748, hmo: 0, other: 0 }
+    expect(payroll(1_501).netYear).toBeLessThan(payroll(1_500).netYear)
+    expect(matchingSalary(estimate(job), job)).toBe(748)
+  })
+  it('counts allowances toward that Pag-IBIG limit', () => {
+    const job: Offer = {
+      ...remote,
+      work: 'daily',
+      days: 1,
+      salary: 1_046,
+      allowance: 453,
+      other: 108,
+    }
+    expect(matchingSalary(estimate(job), job)).toBe(1_046)
+  })
+  it('agrees with checking every daily rate in turn for a few days a month', () => {
+    for (const days of [1, 2, 3, 4, 5, 6])
+      for (let salary = 300; salary <= 1_700; salary += 7) {
+        const job: Offer = { ...remote, work: 'daily', days, salary, hmo: 0, other: 0 }
+        const current = estimate(job)
+        let first = 300
+        while (!paysAtLeast(estimate({ ...job, salary: first }), current)) first++
+        expect(matchingSalary(current, job), `${days} days at ₱${salary}`).toBe(first)
+      }
+  })
   it('gives up above the supported range', () => {
     const rich = estimate({ ...remote, salary: 5_000_000 })
     expect(matchingSalary(rich, onsite)).toBeNull()

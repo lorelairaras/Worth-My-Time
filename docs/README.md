@@ -22,7 +22,7 @@ The current version of each document. Older ones are in [superseded](superseded/
 
 | Document | What it answers |
 |---|---|
-| [QA record](qa-record_v2.3.0.md) | What was tested, what was found and what is still open |
+| [QA record](qa-record_v2.4.0.md) | What was tested, what was found and what is still open |
 | [Pilot plan](pilot-plan_v1.1.4.md) | How to try the app with 10 job seekers |
 | [Pilot script](pilot-script_v1.1.4.md) | What to say in each session |
 | [Pilot form](pilot-form_v1.1.2.md) | What each person signs and answers |

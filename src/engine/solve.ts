@@ -23,9 +23,9 @@ function firstPassing(low: number, high: number, passes: (n: number) => boolean)
  * First whole-peso pay that keeps the current job's hourly pay under the offer's
  * schedule and costs, in the unit the offer is quoted in. Null when none does.
  *
- * Net pay drops slightly each time SSS moves to the next salary credit, so one
- * search across all pay can miss the first answer. Net pay only rises inside a
- * credit step, so each step is searched on its own.
+ * Net pay drops slightly where SSS moves to the next salary credit and where the
+ * Pag-IBIG rate goes up, so one search across all pay can miss the first answer.
+ * Net pay only rises between those points, so each stretch is searched on its own.
  *
  * A minimum-wage offer cannot go lower, and any raise is taxed in full.
  */
@@ -35,8 +35,11 @@ export function matchingSalary(current: Estimate, offer: Offer): number | null {
   const { min, max } = payRange[offer.work ?? 'employee']
   let low = offer.minimumWage ? Math.floor(offer.salary) + 1 : min
   while (low <= max) {
-    const { sssCredit } = at(low)
-    const next = firstPassing(low, max, (salary) => at(salary).sssCredit > sssCredit)
+    const { sssCredit, pagIbigPercent } = at(low)
+    const next = firstPassing(low, max, (salary) => {
+      const pay = at(salary)
+      return pay.sssCredit > sssCredit || pay.pagIbigPercent > pagIbigPercent
+    })
     const high = next === null ? max : next - 1
     const found = firstPassing(low, high, (salary) => paysAtLeast(at(salary), current))
     if (found !== null) return found
