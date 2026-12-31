@@ -196,7 +196,6 @@ Calculations never depend on screens. A check stops any change that breaks this.
 | Does it calculate what the rules say? | Yes, against worked cases, including figures from separate code. **No payroll professional has confirmed them**                                                        |
 | Does it work in common browsers?      | Yes. Every change is tested in the engines behind Chrome, Firefox and Safari, and at two phone sizes                                                                   |
 | Can more people use it?               | Automatic accessibility checks pass, along with tests for keyboard use, large text and narrow screens. **No person has tried the current design with a screen reader** |
-| Is the Filipino natural?              | The owner read and approved every phrase. **An independent fluent speaker has not**                                                                                    |
 | Does it help people decide?           | **Not known yet.** A pilot with 10 job seekers is planned                                                                                                              |
 
 Every change must pass all checks before it reaches the live app.
@@ -208,7 +207,7 @@ The app does what it set out to do: it puts pay, costs and time into one answer,
 Next, in order:
 
 1. A payroll professional checks the rates.
-2. An independent fluent speaker checks the Filipino, and someone tries the app with a screen reader and on real phones.
+2. Someone tries the app with a screen reader and on real phones.
 3. Ten job seekers try it, and what they find gets fixed.
 4. The rates are checked every January, and when the national budget is signed.
 
@@ -227,6 +226,4 @@ If Windows PowerShell blocks `npm`, type `npm.cmd` instead. [CONTRIBUTING.md](CO
 
 The [documents index](docs/README.md) lists the specification, pay rules, test records and plans.
 
-[1] Stutzer, A., & Frey, B. S. (2008). Stress that doesn't pay: The commuting paradox. _Scandinavian Journal of Economics_, 110(2), 339–366. We read the [abstract](https://econpapers.repec.org/RePEc:bla:scandj:v:110:y:2008:i:2:p:339-366), not the full paper.
-
-**License.** No license has been chosen yet, so please ask before reusing the code. The fonts, Archivo and Baloo 2, are under the SIL Open Font License 1.1.
+[1] Stutzer, A., & Frey, B. S. (2008). Stress that doesn't pay: The commuting paradox. _Scandinavian Journal of Economics_, 110(2), 339–366.
