@@ -44,7 +44,7 @@ If Windows PowerShell blocks `npm`, type `npm.cmd` instead.
 | `brand`             | The brand sheet's source                                           |
 | `tests`             | Unit tests and browser tests                                       |
 
-- [Product specification](docs/product-spec_v2.1.0.md): scope, architecture, design and launch steps
+- [Product specification](docs/product-spec_v2.1.1.md): scope, architecture, design and launch steps
 - [Brand sheet](docs/brand-sheet_v1.1.0.pdf): Sulit, the logo and the colors
 - [Payroll rules register](docs/rules-register_v1.2.0.md): every rate, its source and how it was checked
 - [Payroll review pack](docs/payroll-review-pack_v1.2.3.md): 13 cases and 11 questions for a payroll professional, with [a second pack](docs/payroll-review-pack-2_v1.0.1.md) for the other kinds of work
