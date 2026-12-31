@@ -7,3 +7,7 @@ playwright-report
 .env
 .env.*
 !.env.example
+
+# Private working copies, such as forms people fill in. Never commit them.
+/review-copies/
+/pilot-copies/
