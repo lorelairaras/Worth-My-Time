@@ -1,9 +1,10 @@
 import { describe, expect, it, test } from 'vitest'
 import { estimate } from '../../src/engine/estimate'
 import { example } from '../../src/form/example'
+import { fromFile, toFile } from '../../src/form/file'
 import { readOffer, tidy, toNumber, type OfferForm } from '../../src/form/validate'
 import { peso } from '../../src/text/format'
-import { shortVerdict, summary, verdict } from '../../src/ui/words'
+import { monthlyCash, shortVerdict, summary, verdict } from '../../src/ui/words'
 import { onsite, remote } from './offers'
 
 const read = (change: Partial<OfferForm>) => readOffer('b', { ...example.b, ...change })
@@ -38,6 +39,8 @@ describe('reading the form', () => {
   it('needs fewer onsite days than workdays for hybrid', () => {
     expect(fieldsWrong({ mode: 'hybrid', onsiteDays: '22' })).toEqual(['onsiteDays'])
     expect(fieldsWrong({ mode: 'hybrid', onsiteDays: '21' })).toEqual([])
+    const oneDay = read({ mode: 'hybrid', days: '1', onsiteDays: '1' })
+    expect(oneDay.problems[0]?.message).toBe('With 1 workday, choose Remote or Onsite.')
   })
   it('ignores travel fields that remote work hides', () => {
     const { offer, problems } = read({ mode: 'remote', minutes: 'x', fare: '', onsiteDays: '99' })
@@ -46,6 +49,14 @@ describe('reading the form', () => {
   })
   it('adds separators only to complete values', () => {
     expect([tidy('60000'), tidy('60000.5'), tidy('6o')]).toEqual(['60,000', '60,000.5', '6o'])
+  })
+  it('can open any file it saves, even with a number typed far too long', () => {
+    const salary = tidy('999999999999')
+    const form = { ...example, b: { ...example.b, salary } }
+    expect(fromFile(toFile(form), example)).toEqual(form)
+    // Files from before this limit could hold the commas as well.
+    const older = { ...example, b: { ...example.b, salary: '999,999,999,999' } }
+    expect(fromFile(toFile(older), example)).toEqual(older)
   })
 })
 
@@ -64,6 +75,16 @@ describe('wording', () => {
     )
     expect(verdict(a, a)).toContain('Both jobs')
   })
+  it('gives the same monthly gap as the two amounts shown', () => {
+    // ₱36,832 and ₱42,339 are shown. The exact gap would round to ₱5,508.
+    const offer = estimate({ ...onsite, salary: 60_010 })
+    expect(verdict(a, offer)).toContain('₱5,507 more each month')
+    expect(shortVerdict(a, offer).month).toBe('+₱5,507')
+    // −₱3,700.50 is shown as −₱3,701, so a half rounds away from zero here too.
+    const below = estimate({ ...remote, salary: 20_000, bonus: 200_000, other: 22_000.5 })
+    expect(peso(monthlyCash(below))).toBe('−₱3,701')
+    expect(shortVerdict(a, below).month).toBe('−₱40,533')
+  })
   it('leaves every peso amount out of the private summary', () => {
     const text = summary(a, b, false)
     expect(text).not.toMatch(/₱|45|60|230|215/)
@@ -73,7 +94,16 @@ describe('wording', () => {
     expect(summary(a, b, true)).toContain('₱60,000')
   })
   it('gives no percentage when a job loses money', () => {
-    expect(summary(estimate({ ...remote, other: 90_000 }), b, false)).not.toContain('each hour')
+    const loss = estimate({ ...remote, other: 90_000 })
+    expect(summary(loss, b, false)).not.toContain('each hour')
+    expect(summary(loss, b, false)).toContain('My job costs more than it pays.')
+    expect(summary(b, loss, false)).toContain('The offer costs more than it pays.')
+    expect(summary(loss, loss, false)).toContain('Both jobs cost more than they pay.')
+  })
+  it('gives no percentage when hourly pay rounds to nothing', () => {
+    const text = summary({ ...a, hourly: 0 }, b, false)
+    expect(text).not.toMatch(/∞|NaN|each hour/)
+    expect(text).toContain('more hours a year')
   })
   it('does not compare hourly pay when a job loses money', () => {
     const lossA = estimate({ ...onsite, salary: 20_000, other: 30_000, minutes: 0 })

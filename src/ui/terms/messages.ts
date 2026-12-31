@@ -36,7 +36,9 @@ export function asksFor(s: Suggestions | null): Ask[] {
   const pay = s.matchingPay !== null && s.matchingPay > offered.pay
   const days = s.matchingDays !== null && s.matchingDays < (offered.days ?? 0)
   const asks: Ask[] = []
-  if (s.triedIsBetter) asks.push('tried')
+  // At an SSS step, slightly less pay can earn slightly more per hour. Nobody asks for less pay alone.
+  const onlyLessPay = s.tried.pay < offered.pay && (s.tried.days ?? 0) >= (offered.days ?? 0)
+  if (s.triedIsBetter && !onlyLessPay) asks.push('tried')
   if (pay && days) asks.push('either')
   if (pay) asks.push('pay')
   if (days) asks.push('days')

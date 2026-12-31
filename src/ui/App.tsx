@@ -51,7 +51,6 @@ export function App() {
   const startFrom = (next: Form) => {
     setForm(next)
     setTouched(new Set())
-    setDrafts({})
   }
 
   // Everything below is worked out again from the form each time it changes.
@@ -183,11 +182,11 @@ export function App() {
         {jobs && (
           <>
             <Terms
-              // A new key restarts the sliders. Benefits that are not cash do not affect them.
+              // A new key restarts the sliders. What hourly pay leaves out does not affect them.
               key={JSON.stringify([
                 jobs.a.cashYear,
                 jobs.a.totalTime,
-                { ...offers.b, hmo: 0, perks: 0 },
+                { ...offers.b, hmo: 0, perks: 0, signing: 0 },
               ])}
               current={jobs.a}
               offer={offers.b}
@@ -241,6 +240,7 @@ export function App() {
           onClose={() => setOpen(null)}
           onReset={() => {
             startFrom(example)
+            setDrafts({})
             setOpen(null)
           }}
         />

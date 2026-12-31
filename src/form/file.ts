@@ -1,4 +1,4 @@
-import { fieldNames, kinds, modes, ownLimit, ownTypes, sides } from './fields'
+import { fieldNames, kinds, longestNumber, modes, ownLimit, ownTypes, sides } from './fields'
 import type { Form, OfferForm, OwnItem } from './validate'
 
 /** The entries as text, for a file the user keeps. The app itself keeps no copy. */
@@ -6,6 +6,9 @@ export const toFile = (form: Form) => JSON.stringify({ app: 'worth-my-time', for
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
+
+/** Commas do not count, because leaving a box once added them past its limit. */
+const tooLong = (number: string) => number.replaceAll(',', '').length > longestNumber
 
 function readJob(value: unknown, blank: OfferForm): OfferForm | null {
   if (!isObject(value)) return null
@@ -17,7 +20,7 @@ function readJob(value: unknown, blank: OfferForm): OfferForm | null {
     const text = value[name]
     // A file from an older version may lack newer fields. They keep their starting value.
     if (text === undefined) continue
-    if (typeof text !== 'string' || text.length > 14) return null
+    if (typeof text !== 'string' || tooLong(text)) return null
     job[name] = text
   }
   return job
@@ -33,7 +36,7 @@ function readOwn(value: unknown): OwnItem[] | null {
     const type = ownTypes.find((known) => known === item.type)
     if (!type || typeof name !== 'string' || typeof a !== 'string' || typeof b !== 'string')
       return null
-    if (name.length > ownLimit.nameLength || a.length > 14 || b.length > 14) return null
+    if (name.length > ownLimit.nameLength || tooLong(a) || tooLong(b)) return null
     items.push({ id: items.length + 1, name, type, a, b })
   }
   return items

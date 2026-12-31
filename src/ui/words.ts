@@ -15,13 +15,24 @@ const gap = (centavos: Centavos) =>
 /** Cash per hour means nothing for a loss: more hours would make it look smaller. */
 export const losesMoney = (job: Estimate) => job.cashYear <= 0
 
+/** Rounds a half away from zero, as `peso` does. */
+const wholePesos = (centavos: Centavos) =>
+  Math.sign(centavos) * Math.round(Math.abs(centavos) / 100) * 100
+
+/** The monthly gap, from the whole pesos on screen. A gap under one peso stays exact. */
+function monthGap(a: Estimate, b: Estimate): Centavos {
+  const exact = monthlyCash(b) - monthlyCash(a)
+  if (Math.abs(exact) < 100) return exact
+  return wholePesos(monthlyCash(b)) - wholePesos(monthlyCash(a))
+}
+
 /** The answer in one sentence. */
 export function verdict(a: Estimate, b: Estimate, t: Text = en): string {
   const say = t.verdict
   if (losesMoney(a) && losesMoney(b)) return say.bothLose
   if (losesMoney(b)) return say.offerLoses
   if (losesMoney(a)) return say.currentLoses
-  const month = monthlyCash(b) - monthlyCash(a)
+  const month = monthGap(a, b)
   const hour = b.hourly - a.hourly
   const hourGap = peso(Math.abs(hour), 2)
   if (!month && !hour) return say.same
@@ -32,7 +43,7 @@ export function verdict(a: Estimate, b: Estimate, t: Text = en): string {
 
 /** Short enough for the bar at the bottom of a phone. */
 export function shortVerdict(a: Estimate, b: Estimate) {
-  const month = monthlyCash(b) - monthlyCash(a)
+  const month = monthGap(a, b)
   const hour = b.hourly - a.hourly
   const sign = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '')
   return {
@@ -55,12 +66,15 @@ export function summary(a: Estimate, b: Estimate, withAmounts: boolean, t: Text 
         say.keep(peso(monthlyCash(b)), peso(monthlyCash(a))),
       ]
     : [say.payChange(change(a.basic, b.basic))]
-  if (!losesMoney(a) && !losesMoney(b))
+  // A percentage of nothing means nothing, so the line is left out then too.
+  if (!losesMoney(a) && !losesMoney(b) && a.hourly > 0)
     lines.push(
       withAmounts
         ? say.hour(peso(b.hourly, 2), peso(a.hourly, 2))
         : say.hourChange(change(a.hourly, b.hourly))
     )
+  if (losesMoney(a) || losesMoney(b))
+    lines.push(say.loses[!losesMoney(b) ? 'current' : losesMoney(a) ? 'both' : 'offer'])
   const time = Math.round(((b.totalTime - a.totalTime) * 12) / 60)
   const size = Math.abs(time)
   lines.push(time === 0 ? say.sameTime : say.time(size, count(size), time > 0), say.signature)

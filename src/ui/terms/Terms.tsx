@@ -79,7 +79,10 @@ export function Terms({ current, offer, kind, currentKind, onUse, drafts, onDraf
       : Math.max(salary, lowest + step)
   const low = offer.minimumWage
     ? lowest
-    : Math.max(range.min, Math.floor((offer.salary * 0.7) / round) * round)
+    : Math.max(
+        range.min,
+        Math.floor(Math.min(offer.salary * 0.7, match ?? Infinity) / round) * round
+      )
   const high = Math.min(
     range.max,
     Math.ceil((Math.max(offer.salary, match ?? 0) * 1.3) / round) * round

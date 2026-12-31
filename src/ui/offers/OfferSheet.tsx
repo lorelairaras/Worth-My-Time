@@ -116,8 +116,9 @@ export function OfferSheet({ form, problems, touched, onChange, onOwnChange, onL
   const thirteenth = (side: Side) => {
     const { offer, problems } = readOffer(side, form[side])
     if (form[side].kind === 'freelance') return t.none
-    if (problems.some((p) => ['salary', 'rate', 'days'].includes(p.field)))
-      return t.thirteenth.needsPay
+    // Only a daily rate needs the workdays to become monthly pay.
+    const needed = form[side].kind === 'daily' ? ['rate', 'days'] : ['salary']
+    if (problems.some((p) => needed.includes(p.field))) return t.thirteenth.needsPay
     const job = estimate({ ...offer, extra: 0, night: 0, leave: 0, hours: 8 })
     return form[side].kind === 'government'
       ? t.thirteenth.government(peso(job.governmentBonus))

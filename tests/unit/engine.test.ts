@@ -133,14 +133,17 @@ describe('matching terms', () => {
     expect(matchingSalary(estimate(job), job)).toBe(1_046)
   })
   it('agrees with checking every daily rate in turn for a few days a month', () => {
-    for (const days of [1, 2, 3, 4, 5, 6])
-      for (let salary = 300; salary <= 1_700; salary += 7) {
-        const job: Offer = { ...remote, work: 'daily', days, salary, hmo: 0, other: 0 }
-        const current = estimate(job)
-        let first = 300
-        while (!paysAtLeast(estimate({ ...job, salary: first }), current)) first++
-        expect(matchingSalary(current, job), `${days} days at ₱${salary}`).toBe(first)
+    for (const days of [1, 2, 3, 4, 5, 6]) {
+      const job: Offer = { ...remote, work: 'daily', days, hmo: 0, other: 0 }
+      // Worked out once for each rate, because doing it for every pair takes seconds.
+      const every = Array.from({ length: 1_401 }, (_, n) => estimate({ ...job, salary: 300 + n }))
+      for (const [n, current] of every.entries()) {
+        if (n % 7) continue
+        const first = 300 + every.findIndex((pay) => paysAtLeast(pay, current))
+        const found = matchingSalary(current, { ...job, salary: 300 + n })
+        expect(found, `${days} days at ₱${300 + n}`).toBe(first)
       }
+    }
   })
   it('gives up above the supported range', () => {
     const rich = estimate({ ...remote, salary: 5_000_000 })

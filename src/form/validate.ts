@@ -5,6 +5,7 @@ import { count } from '../text/format'
 import {
   fieldNames,
   fieldOf,
+  longestNumber,
   ownFits,
   ownLimit,
   payField,
@@ -133,8 +134,10 @@ export function readOffer(
   return { offer, problems }
 }
 
-/** Adds thousands separators once a value is complete. */
+/** Adds thousands separators once a value is complete, if the box has room for them. */
 export function tidy(text: string) {
   const value = toNumber(text)
-  return Number.isNaN(value) ? text : count(value)
+  if (Number.isNaN(value)) return text
+  const tidied = count(value)
+  return tidied.length > longestNumber ? text : tidied
 }

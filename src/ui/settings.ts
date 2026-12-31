@@ -6,6 +6,11 @@ type Theme = (typeof themes)[number]
 
 const darkDevice = () => window.matchMedia('(prefers-color-scheme: dark)')
 const inAddress = () => new URLSearchParams(window.location.search)
+function remember(name: string, value: string) {
+  const address = new URL(window.location.href)
+  address.searchParams.set(name, value)
+  window.history.replaceState(null, '', address)
+}
 
 /**
  * Language and colours. They live in the page address, such as ?lang=fil&theme=dark,
@@ -38,11 +43,16 @@ export function useSettings() {
     document.title = languages[language].text.title
   }, [language])
 
-  const remember = (name: string, value: string) => {
-    const address = new URL(window.location.href)
-    address.searchParams.set(name, value)
-    window.history.replaceState(null, '', address)
-  }
+  // Back can return to an address from before a choice. Put the choice back in it.
+  useEffect(() => {
+    const keep = () => {
+      if ((inAddress().get('lang') ?? 'en') !== language) remember('lang', language)
+      if (chosen && inAddress().get('theme') !== chosen) remember('theme', chosen)
+    }
+    window.addEventListener('popstate', keep)
+    return () => window.removeEventListener('popstate', keep)
+  }, [language, chosen])
+
   return {
     language,
     theme,

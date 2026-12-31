@@ -1,3 +1,4 @@
+import { longestNumber } from '../../form/fields'
 interface Props {
   id: string
   value: string
@@ -28,7 +29,7 @@ export function NumberField(p: Props) {
           value={p.value}
           inputMode={p.wholeNumber ? 'numeric' : 'decimal'}
           autoComplete="off"
-          maxLength={14}
+          maxLength={longestNumber}
           aria-labelledby={p.labelledBy}
           aria-describedby={[unitId, p.hintId, p.error && errorId].filter(Boolean).join(' ')}
           aria-invalid={p.error ? true : undefined}

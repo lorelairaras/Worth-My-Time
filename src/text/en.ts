@@ -130,7 +130,7 @@ export const en = {
     save: 'Save to a file',
     open: 'Open a file',
     note: 'To keep your numbers, save them to a file on your own device. The file shows your pay, so keep it private.',
-    saved: 'File saved to your device.',
+    saved: 'Your browser is saving the file. Check your downloads.',
     opened: 'File opened. It replaced your numbers.',
     undo: 'Undo',
     undone: 'Your earlier numbers are back.',
@@ -162,10 +162,13 @@ export const en = {
       `Enter your minimum-wage pay for a month, up to ${max}. If you earn more, choose Private.`,
     whole: 'Use a whole number.',
     quarter: 'Use steps of 0.25, such as 7.5.',
-    fewerOnsite: (days: number) => `Use fewer than ${days} onsite days, or choose Onsite.`,
+    fewerOnsite: (days: number) =>
+      days === 1
+        ? 'With 1 workday, choose Remote or Onsite.'
+        : `Use fewer than ${days} onsite days, or choose Onsite.`,
     over24: 'Work and travel add up to more than 24 hours.',
     nightOver: 'Night hours cannot be more than the hours each workday.',
-    leaveOver: 'Leave cannot be longer than the workdays in a year.',
+    leaveOver: 'Leave must be shorter than the workdays in a year.',
     fix: (problems: number) => `Fix ${problems === 1 ? 'this' : 'these'} to see the answer.`,
   },
 
@@ -391,6 +394,11 @@ export const en = {
     hour: (b: string, a: string) => `Counting travel, each hour would earn ${b} instead of ${a}.`,
     hourChange: (change: string) =>
       `After tax, work costs and travel time, each hour would earn ${change}.`,
+    loses: {
+      both: 'Both jobs cost more than they pay.',
+      offer: 'The offer costs more than it pays.',
+      current: 'My job costs more than it pays.',
+    },
     sameTime: 'Both take about the same time.',
     time: (n: number, text: string, more: boolean) =>
       `It would take ${text} ${more ? 'more' : 'fewer'} ${n === 1 ? 'hour' : 'hours'} a year.`,

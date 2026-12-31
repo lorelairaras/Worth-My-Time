@@ -2,7 +2,7 @@ import type { Text } from './en'
 
 const higitOKulang = (more: boolean) => (more ? 'mas mataas' : 'mas mababa')
 
-/** Draft translation. A fluent speaker has not reviewed it. */
+/** The owner approved this wording, except phrases changed since. The QA record has the details. */
 export const fil: Text = {
   title: 'Worth My Time PH: ikumpara ang dalawang trabaho',
   skip: 'Pumunta sa sagot',
@@ -125,7 +125,7 @@ export const fil: Text = {
     save: 'I-save sa file',
     open: 'Magbukas ng file',
     note: 'Para hindi mawala ang mga numero mo, i-save ang mga ito sa file sa sarili mong device. Makikita sa file ang sahod mo, kaya ingatan ito.',
-    saved: 'Na-save na ang file sa device mo.',
+    saved: 'Sine-save na ng browser mo ang file. Tingnan ang mga download mo.',
     opened: 'Nabuksan na ang file. Pinalitan nito ang mga numero mo.',
     undo: 'Ibalik',
     undone: 'Naibalik na ang mga dati mong numero.',
@@ -150,10 +150,13 @@ export const fil: Text = {
       `Ilagay ang minimum wage mo sa isang buwan, hanggang ${max}. Kung mas mataas ang sahod mo, piliin ang Pribado.`,
     whole: 'Gumamit ng buong numero.',
     quarter: 'Gumamit ng tig-0.25, gaya ng 7.5.',
-    fewerOnsite: (days) => `Mas kaunti dapat sa ${days} araw na onsite, o piliin ang Onsite.`,
+    fewerOnsite: (days) =>
+      days === 1
+        ? 'Kung 1 araw lang ang trabaho, piliin ang Remote o Onsite.'
+        : `Mas kaunti dapat sa ${days} araw na onsite, o piliin ang Onsite.`,
     over24: 'Lampas sa 24 oras ang pinagsamang trabaho at biyahe.',
     nightOver: 'Hindi puwedeng lumampas ang oras sa gabi sa oras bawat araw ng trabaho.',
-    leaveOver: 'Hindi puwedeng lumampas ang leave sa mga araw ng trabaho sa isang taon.',
+    leaveOver: 'Mas kaunti dapat ang leave kaysa sa mga araw ng trabaho sa isang taon.',
     fix: (problems) => `Ayusin ${problems === 1 ? 'ito' : 'ang mga ito'} para makita ang sagot.`,
   },
 
@@ -381,6 +384,11 @@ export const fil: Text = {
     hour: (b, a) => `Kasama ang biyahe, ${b} ang kita bawat oras sa halip na ${a}.`,
     hourChange: (change) =>
       `Kita bawat oras matapos ang buwis, gastos at oras ng biyahe: ${change}.`,
+    loses: {
+      both: 'Mas malaki ang gastos kaysa kita sa dalawang trabaho.',
+      offer: 'Mas malaki ang gastos kaysa kita sa alok.',
+      current: 'Mas malaki ang gastos kaysa kita sa trabaho ko.',
+    },
     sameTime: 'Halos pareho ang oras na kailangan.',
     time: (_, text, more) =>
       `${more ? 'Mas mahaba' : 'Mas maikli'} ito nang ${text} oras bawat taon.`,

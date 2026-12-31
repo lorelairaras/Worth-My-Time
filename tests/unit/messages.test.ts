@@ -26,6 +26,11 @@ test('never suggests a message that leaves the person worse off', () => {
   // More pay, but more travel or tax: the sliders say each hour earns less.
   const worse = { ...example, tried: { pay: 60_100, days: 22 }, triedIsBetter: false }
   expect(asksFor(worse)).not.toContain('tried')
+  // Less pay can earn a little more per hour at an SSS step, but nobody asks for less.
+  const less = { ...example, triedIsBetter: true, tried: { pay: 59_900, days: 22 } }
+  expect(asksFor(less)).not.toContain('tried')
+  // Less pay for fewer onsite days is a fair trade.
+  expect(asksFor({ ...less, tried: { pay: 59_900, days: 10 } })[0]).toBe('tried')
   // Matching pay can sit just under the offer, at a step in SSS contributions.
   expect(asksFor({ ...example, matchingPay: 59_900 })).not.toContain('pay')
   expect(asksFor({ ...example, matchingDays: 22 })).not.toContain('days')

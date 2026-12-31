@@ -61,6 +61,10 @@ test('a mistake removes the answer, explains itself and links to the field', asy
   await expect(salary).toBeFocused()
   await salary.fill('60000')
   await expect(verdict(page)).toContainText('₱5,500 more')
+
+  // Monthly pay does not depend on workdays, so its 13th month pay stays.
+  await field(page, 'New offer', 'Workdays each month').fill('x')
+  await expect(page.getByText('Enter pay first')).toHaveCount(0)
 })
 
 test('every kind of work gets an answer, with what it takes for granted', async ({ page }) => {
@@ -76,12 +80,14 @@ test('every kind of work gets an answer, with what it takes for granted', async 
   await expect(row('GSIS')).toHaveText('−₱2,700.00')
   await expect(row('SSS')).toHaveText('₱0.00')
   await expect(page.locator('.notes')).toContainText('satisfactory rating')
+  await noSeriousProblems(page)
 
   await kind.selectOption('Freelance')
   await expect(field(page, 'New offer', 'Income each month')).toHaveValue('50,000')
   await expect(row('SSS')).toHaveText('−₱5,280.00')
   await expect(row('13th month pay')).toHaveText('₱0.00')
   await expect(page.locator('.notes')).toContainText('8% income tax option')
+  await noSeriousProblems(page)
 
   await kind.selectOption('Daily paid')
   await field(page, 'New offer', 'Pay each day').fill('800')
@@ -141,6 +147,10 @@ test('numbers can be saved to a file and opened again', async ({ page }) => {
   const path = await download.path()
 
   await page.reload()
+  // Edited messages belong to the person, not to the file, so opening one keeps them.
+  await page.getByRole('button', { name: 'Write a message' }).click()
+  await page.locator('#message-text').fill('My own words')
+  await page.keyboard.press('Escape')
   const picker = page.locator('input[type=file]')
   await picker.setInputFiles({
     name: 'other.json',
@@ -168,6 +178,32 @@ test('numbers can be saved to a file and opened again', async ({ page }) => {
   await page.locator('.file').getByRole('button', { name: 'Undo' }).click()
   await expect(field(page, 'New offer', 'Basic pay each month')).toHaveValue('60,000')
   await expect(page.getByRole('button', { name: 'Open a file' })).toBeFocused()
+  await page.getByRole('button', { name: 'Write a message' }).click()
+  await expect(page.locator('#message-text')).toHaveValue('My own words')
+})
+
+test('what the app says about a file stops when the numbers change', async ({ page }) => {
+  const save = page.getByRole('button', { name: 'Save to a file' })
+  await save.click()
+  // A page cannot see whether a download finished, so it does not claim that.
+  await expect(page.getByText('Check your downloads.')).toBeVisible()
+  await field(page, 'New offer', 'Basic pay each month').fill('70000')
+  await expect(page.getByText('Check your downloads.')).toBeHidden()
+  // Old news stays gone, even when the same numbers come back.
+  await field(page, 'New offer', 'Basic pay each month').fill('60000')
+  await expect(verdict(page)).toContainText('₱5,500 more')
+  await expect(page.getByText('Check your downloads.')).toBeHidden()
+})
+
+test('Back keeps the chosen language and colours in the address', async ({ page }) => {
+  await page.evaluate(() => (location.hash = 'answer'))
+  await page.getByRole('radio', { name: 'Filipino' }).check()
+  await page.getByRole('radio', { name: 'Madilim' }).check()
+  await page.goBack()
+  await expect(page).toHaveURL(/lang=fil&theme=dark$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fil')
+  await page.goForward()
+  await expect(page).toHaveURL(/lang=fil&theme=dark#answer$/)
 })
 
 test('language and colours switch, and survive a reload without storage', async ({ page }) => {
@@ -227,6 +263,20 @@ test('only suggests terms that would really match', async ({ page }) => {
   await field(page, 'New offer', 'Other costs each month').fill('1500')
   await expect(terms).toContainText('just past a step in SSS contributions')
   await expect(terms).not.toContainText('already matches')
+})
+
+test('the pay slider can show the pay it suggests', async ({ page }) => {
+  await choose(page, 'New offer', 'Remote')
+  await field(page, 'New offer', 'Other costs each month').fill('0')
+  await field(page, 'New offer', 'Basic pay each month').fill('100000')
+  await page.getByRole('button', { name: /^Try ₱/ }).click()
+  const pay = page.getByRole('slider', { name: /Basic pay/ })
+  expect(Number(await pay.getAttribute('min'))).toBeLessThan(50_000)
+  // A signing bonus is never counted, so adding one leaves the sliders alone.
+  const before = await pay.inputValue()
+  await page.locator('.more summary').click()
+  await field(page, 'New offer', 'Signing bonus').fill('20000')
+  await expect(pay).toHaveValue(before)
 })
 
 test('sliders restart when the current job changes', async ({ page }) => {
@@ -330,13 +380,20 @@ test('never offers a message for terms that leave the person worse off', async (
 
 test('reset asks first', async ({ page }) => {
   const salary = field(page, 'Current job', 'Basic pay each month')
+  await page.getByRole('button', { name: 'Write a message' }).click()
+  await page.locator('#message-text').fill('My own words')
+  await page.keyboard.press('Escape')
   await salary.fill('30000')
   await page.getByRole('button', { name: 'Reset to the example' }).click()
+  await noSeriousProblems(page)
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(salary).toHaveValue('30,000')
   await page.getByRole('button', { name: 'Reset to the example' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Reset to the example' }).click()
   await expect(salary).toHaveValue('45,000')
+  // Everything typed goes, edited messages too.
+  await page.getByRole('button', { name: 'Write a message' }).click()
+  await expect(page.locator('#message-text')).toHaveValue(/₱63,933/)
 })
 
 test('explains itself in an accessible dialog', async ({ page }) => {
@@ -396,6 +453,11 @@ test('prints both offers without the controls', async ({ page, browserName }) =>
   await expect(page.locator('.sheet')).toBeHidden()
   await expect(page.locator('.terms')).toBeHidden()
   await expect(page.locator('footer')).toBeVisible()
+  const answerEnds = await page
+    .locator('.verdict')
+    .evaluate((e) => e.getBoundingClientRect().bottom)
+  const noteStarts = await page.locator('.basis').evaluate((e) => e.getBoundingClientRect().top)
+  expect(noteStarts).toBeGreaterThanOrEqual(answerEnds)
   if (browserName !== 'chromium') return
   const pdf = (await page.pdf({ format: 'A4', preferCSSPageSize: true })).toString('latin1')
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1)

@@ -1,5 +1,5 @@
 /*
- * Every colour and shared size. Components use these names and never a raw colour.
+ * Every shared colour and size. Only the pictures and the shade behind a dialog use raw colours.
  * Text pairs keep a contrast of 7:1 and control edges 3:1 in both themes (WCAG 1.4.6, 1.4.11).
  * tests/unit/contrast.test.ts fails if a change breaks that.
  */

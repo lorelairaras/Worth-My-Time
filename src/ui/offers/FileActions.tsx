@@ -12,6 +12,8 @@ const largestFile = 100_000
 const sameNumbers = (a: Form, b: Form) =>
   toFile(a).replaceAll(',', '') === toFile(b).replaceAll(',', '')
 
+type Result = 'saved' | 'opened' | 'undone' | 'failed'
+
 interface Props {
   form: Form
   onOpen: (form: Form) => void
@@ -22,10 +24,13 @@ export function FileActions({ form, onOpen }: Props) {
   const t = useText()
   const openButton = useRef<HTMLButtonElement>(null)
   const picker = useRef<HTMLInputElement>(null)
-  const [result, setResult] = useState<'saved' | 'opened' | 'undone' | 'failed' | null>(null)
+  // What happened, and the numbers it was about. A change to them makes it old news.
+  const [result, setResult] = useState<{ say: Result; about: Form } | null>(null)
 
   // Opening a file replaces everything typed, so it can be undone until the next change.
   const [swap, setSwap] = useState<{ before: Form; opened: Form } | null>(null)
+
+  if (result && !sameNumbers(result.about, form)) setResult(null)
 
   const canUndo = swap !== null && sameNumbers(swap.opened, form)
 
@@ -37,7 +42,7 @@ export function FileActions({ form, onOpen }: Props) {
     link.click()
     // Some phones read the file a moment after the click.
     setTimeout(() => URL.revokeObjectURL(address), 10_000)
-    setResult('saved')
+    setResult({ say: 'saved', about: form })
   }
   const open = async (file: File | undefined) => {
     if (!file) return
@@ -47,7 +52,7 @@ export function FileActions({ form, onOpen }: Props) {
       setSwap({ before: form, opened: saved })
       onOpen(saved)
     }
-    setResult(saved ? 'opened' : 'failed')
+    setResult(saved ? { say: 'opened', about: saved } : { say: 'failed', about: form })
   }
 
   return (
@@ -72,13 +77,13 @@ export function FileActions({ form, onOpen }: Props) {
             e.target.value = ''
           }}
         />
-        <span role="status">{result && (result !== 'opened' || canUndo) && t.file[result]}</span>
+        <span role="status">{result && t.file[result.say]}</span>
         {canUndo && (
           <Button
             look="link"
             onClick={() => {
               onOpen(swap.before)
-              setResult('undone')
+              setResult({ say: 'undone', about: swap.before })
               openButton.current?.focus()
             }}
           >

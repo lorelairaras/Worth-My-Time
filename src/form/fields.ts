@@ -52,6 +52,8 @@ export const fields = {
 } as const satisfies Record<string, Field>
 
 export type FieldName = keyof typeof fields
+/** Characters in a number box, commas included. Saved files keep to it too. */
+export const longestNumber = 14
 export const fieldNames = Object.keys(fields) as FieldName[]
 export const fieldOf = (name: FieldName): Field => fields[name]
 export const fieldId = (side: Side, name: FieldName | 'kind' | `own-${number}`) => `${side}-${name}`

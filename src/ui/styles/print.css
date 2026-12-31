@@ -45,6 +45,9 @@
   .verdict {
     font-size: 15pt;
   }
+  .basis {
+    margin-top: 4px;
+  }
   .print-only {
     display: block;
   }

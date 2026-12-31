@@ -4,7 +4,6 @@
  */
 export const rules = {
   version: 'PH-2027.01-r3',
-  reviewed: '31 December 2026',
   /** Annual income tax: over this amount, tax so far, rate on the excess in percent. */
   tax: [
     [0, 0, 0],
