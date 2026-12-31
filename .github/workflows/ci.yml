@@ -3,11 +3,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push must not stop a publish halfway.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -33,3 +35,22 @@ jobs:
       - run: npx playwright install --with-deps
       - run: npm run build
       - run: npm run test:e2e
+      # Keep the exact files that passed, so those are the ones published.
+      - if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: dist }
+  # Runs only after every check passes, and only while Pages is turned on in the repository settings.
+  publish:
+    needs: [quality, browsers]
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

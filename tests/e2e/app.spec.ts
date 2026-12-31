@@ -18,7 +18,7 @@ const noSeriousProblems = async (page: Page) => {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
 })
 
 test('answers for the example offers', async ({ page }) => {
@@ -300,7 +300,7 @@ test('keeps pay in the browser', async ({ page, context }) => {
   await expect(field(page, 'New offer', 'Basic pay each month')).toHaveValue('60,000')
 })
 
-for (const address of ['/', '/?lang=fil'])
+for (const address of ['./', './?lang=fil'])
   test(`fits narrow screens and large text at ${address}`, async ({ page }) => {
     await page.goto(address)
     const overflow = () =>
@@ -381,7 +381,7 @@ test('minimum-wage pay is not taxed until the pay goes up', async ({ page }) => 
 })
 
 test('the picture follows where the new job is', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const scene = page.locator('.scene')
   const places = page.getByRole('radiogroup', { name: /New offer/ })
   await expect(scene).toHaveAttribute('data-place', 'onsite')
