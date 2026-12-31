@@ -9,7 +9,7 @@ Compare two jobs in the Philippines by what you keep and the hours they take. Th
 - **For everyone:** English and Filipino, light and dark, keyboard and screen reader support, phones and large text
 - **Private:** no account, no ads, and nothing kept unless you save a file on your own device
 
-**Status:** working, not yet launched. The rates come from published sources, and the rules register says how each was checked. No payroll professional has reviewed them. The example offers are made up.
+**Status:** working, early version. The rates come from published sources, and the rules register says how each was checked. No payroll professional has reviewed them. The example offers are made up.
 
 ## Run it
 
@@ -44,23 +44,30 @@ If Windows PowerShell blocks `npm`, type `npm.cmd` instead.
 | `brand`             | The brand sheet's source                                           |
 | `tests`             | Unit tests and browser tests                                       |
 
-- [Product specification](docs/product-spec_v2.0.1.md): scope, architecture, design and launch steps
+- [Product specification](docs/product-spec_v2.1.0.md): scope, architecture, design and launch steps
 - [Brand sheet](docs/brand-sheet_v1.1.0.pdf): Sulit, the logo and the colors
 - [Payroll rules register](docs/rules-register_v1.2.0.md): every rate, its source and how it was checked
-- [Payroll review pack](docs/payroll-review-pack_v1.2.2.md): 13 cases and 11 questions for a payroll professional, with [a second pack](docs/payroll-review-pack-2_v1.0.0.md) for the other kinds of work
+- [Payroll review pack](docs/payroll-review-pack_v1.2.3.md): 13 cases and 11 questions for a payroll professional, with [a second pack](docs/payroll-review-pack-2_v1.0.1.md) for the other kinds of work
 - [Pilot plan](docs/pilot-plan_v1.1.4.md): how to test the app with 10 job seekers, with a session script and form
-- [QA record](docs/qa-record_v2.0.0.md): what was tested, what was found and what is still open
+- [QA record](docs/qa-record_v2.1.0.md): what was tested, what was found and what is still open
 
 ## Privacy
 
-There is no account, ads, storage, analytics or server. Language and colors are kept in the page address, and pay never is. The built page carries a security policy that stops scripts from opening connections, and a browser test checks it.
+There is no account, ads, storage or analytics, and no server receives what people type. GitHub, which hosts the page, records visitors' IP addresses for security. Language and colors are kept in the page address, and pay never is. The built page carries a security policy that stops scripts from opening connections, and a browser test checks it.
 
 ## Hosting
 
-`dist/` works on any static host and in a subfolder. Add a `frame-ancestors 'none'` header at the host, because a page cannot set that for itself.
+The app is set up for GitHub Pages, at <https://lorelairaras.github.io/Worth-My-Time/>. With the setting below, every push to `main` is published once all checks pass.
+
+1. **Before pushing,** open Settings, then Pages, and set Source to "GitHub Actions". "Deploy from a branch" shows a blank page, because it publishes the source code without waiting for the checks.
+2. Push to `main`, or open Actions, then CI, and choose "Run workflow".
+
+To take the app down, open Settings, then Pages, and choose "Unpublish site". The next push would put it back, so also open Actions, then CI, and choose "Disable workflow" from the menu. That stops the checks too, until you enable it again.
+
+`dist/` also works on any other static host, in a subfolder or not. GitHub Pages cannot set headers, so other sites can show the app inside their own page. On a host that can, add `frame-ancestors 'none'`.
 
 ## Contributing
 
-Use [Conventional Commits](https://www.conventionalcommits.org/). Every new phrase goes in both files in `src/text`, or the build stops. Changing a rate means updating the rules register, `src/engine/rules.ts` and the tests together. Documents in `docs/` are versioned by filename: make a new file for each edit and keep the old one.
+Use [Conventional Commits](https://www.conventionalcommits.org/). Every new phrase goes in both files in `src/text`, or the build stops. Changing a rate means updating the rules register, `src/engine/rules.ts` and the tests together. Documents in `docs/` are versioned by filename: make a new file for each edit, and move the old one to `docs/superseded/`.
 
 Archivo and Baloo 2 are used under the SIL Open Font License 1.1.

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { freelancePay, governmentPay, payroll } from '../../src/engine/payroll'
 
 /**
- * The cases in docs/payroll-review-figures_v1.1.0.md. The figures were worked out from the rules
+ * The cases in docs/payroll-review-figures_v1.1.3.md. The figures were worked out from the rules
  * register by separate code, so they can disagree with the engine. Pay and bonus are pesos;
  * results are centavos: SSS, PhilHealth, Pag-IBIG, yearly tax, bonus tax, yearly take-home,
  * then whether it is minimum wage.
@@ -37,7 +37,7 @@ test.each([
 )
 
 /**
- * The cases in docs/payroll-review-figures-2_v1.0.0.md, worked out by hand from the rules
+ * The cases in docs/payroll-review-figures-2_v1.0.1.md, worked out by hand from the rules
  * register, in pesos: contributions a month, all tax for the year, and pay kept for the year.
  */
 test.each([
