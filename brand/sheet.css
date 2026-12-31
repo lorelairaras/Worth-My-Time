@@ -1,0 +1,175 @@
+@page {
+  size: A4;
+  margin: 0;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+figure {
+  margin: 0;
+}
+body {
+  color: #12322a;
+  background: #fff;
+  font:
+    11pt/1.45 'Archivo Variable',
+    sans-serif;
+  print-color-adjust: exact;
+}
+.page {
+  width: 210mm;
+  height: 296mm;
+  padding: 14mm 15mm;
+  overflow: hidden;
+  break-after: page;
+}
+.page:last-child {
+  break-after: auto;
+}
+h1,
+h2,
+.logo {
+  font-family: 'Baloo 2 Variable', sans-serif;
+  line-height: 1.15;
+}
+h1 {
+  color: #0b5a40;
+  font-size: 40pt;
+  font-weight: 800;
+}
+header p {
+  max-width: 125mm;
+}
+h2 {
+  margin: 8mm 0 4mm;
+  font-size: 15pt;
+  font-weight: 700;
+}
+.page > h2:first-child {
+  margin-top: 0;
+}
+.row {
+  display: grid;
+  gap: 6mm 9mm;
+}
+.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+.three {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7mm 16mm;
+}
+figure {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+figure svg {
+  width: 100%;
+  overflow: visible;
+}
+.details svg {
+  height: 36mm;
+  overflow: hidden;
+}
+figcaption {
+  order: 1;
+  margin-top: 2mm;
+  font-weight: 650;
+}
+small {
+  order: 2;
+  font-size: 9.5pt;
+}
+.three svg {
+  height: 66mm;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3mm;
+}
+.swatches figcaption {
+  font-size: 9pt;
+  line-height: 1.2;
+}
+.swatches small {
+  font-size: 8.5pt;
+}
+.dot {
+  width: 13mm;
+  height: 13mm;
+  border: 0.3mm solid #cfdcd5;
+  border-radius: 50%;
+}
+.page .split:first-child h2 {
+  margin-top: 0;
+}
+.split h2 + .swatches {
+  margin-top: 0;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12mm;
+}
+.shape svg {
+  height: 38mm;
+  overflow: visible;
+  filter: brightness(0);
+  opacity: 0.86;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  margin-bottom: 3mm;
+  padding: 3mm 5mm;
+  border: 0.3mm solid #cfdcd5;
+  border-radius: 4mm;
+  font-size: 17pt;
+  font-weight: 780;
+}
+.logo img {
+  width: 13mm;
+  border-radius: 3.6mm;
+}
+.logo-dark {
+  border-color: #0b5a40;
+  background: #0b5a40;
+  color: #fff;
+}
+.split .swatches {
+  grid-template-columns: repeat(4, 1fr);
+}
+.two {
+  grid-template-columns: 1fr 1fr;
+}
+.frame {
+  width: 100%;
+  padding: 4mm;
+  border-radius: 4mm;
+  background: #084a34;
+  color: #fff;
+}
+.frame-dark {
+  background: #10271f;
+}
+.at-night,
+.frame-dark .by-day {
+  display: none;
+}
+.frame-dark .at-night {
+  display: revert;
+}
+.scene-sign {
+  font: 800 27px 'Baloo 2 Variable';
+}
+.version {
+  margin-top: 6mm;
+  font-size: 9.5pt;
+}
