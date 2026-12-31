@@ -1,4 +1,4 @@
-import type { Estimate } from '../engine/estimate'
+import type { Estimate } from '../../engine/estimate'
 import {
   fieldNames,
   fieldOf,
@@ -7,12 +7,12 @@ import {
   sides,
   type FieldName,
   type Side,
-} from '../form/fields'
-import { isUsed, ownField, toNumber, type Form } from '../form/validate'
-import { useText, type Text } from '../text'
-import { CompareTable, type CompareRow } from './components/CompareTable'
-import { peso } from './format'
-import { hours, losesMoney } from './words'
+} from '../../form/fields'
+import { isUsed, ownField, toNumber, type Form } from '../../form/validate'
+import { useText, type Text } from '../../text'
+import { CompareTable, type CompareRow } from '../components/CompareTable'
+import { peso } from '../../text/format'
+import { hours, losesMoney } from '../words'
 
 type RowName = keyof Text['breakdown']['rows']
 interface Line {

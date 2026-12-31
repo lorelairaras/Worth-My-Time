@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
-import { fromFile, toFile } from '../form/file'
-import { example } from '../form/example'
-import type { Form } from '../form/validate'
-import { useText } from '../text'
-import { Button } from './components/Button'
+import { fromFile, toFile } from '../../form/file'
+import { example } from '../../form/example'
+import type { Form } from '../../form/validate'
+import { useText } from '../../text'
+import { Button } from '../components/Button'
 
 /** Far bigger than any file this app writes. */
 const largestFile = 100_000

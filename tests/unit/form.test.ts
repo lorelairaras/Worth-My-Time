@@ -2,7 +2,7 @@ import { describe, expect, it, test } from 'vitest'
 import { estimate } from '../../src/engine/estimate'
 import { example } from '../../src/form/example'
 import { readOffer, tidy, toNumber, type OfferForm } from '../../src/form/validate'
-import { peso } from '../../src/ui/format'
+import { peso } from '../../src/text/format'
 import { shortVerdict, summary, verdict } from '../../src/ui/words'
 import { onsite, remote } from './offers'
 

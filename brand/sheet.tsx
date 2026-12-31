@@ -16,7 +16,7 @@ import {
   Rays,
   Figure,
   type Mood,
-} from '../src/ui/Sulit'
+} from '../src/ui/scenes/Sulit'
 
 const Art = ({ children, box = '0 0 240 300' }: { children: ReactNode; box?: string }) => (
   <svg viewBox={box}>{children}</svg>

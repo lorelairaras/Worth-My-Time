@@ -1,5 +1,4 @@
 import type { FieldName, Kind, OwnType, Side, Unit } from '../form/fields'
-import type { Mood } from '../ui/Sulit'
 import type { Mode } from '../engine/estimate'
 
 const plural = (n: number, text: string, one: string) => `${text} ${one}${n === 1 ? '' : 's'}`
@@ -195,7 +194,7 @@ export const en = {
     tired: 'TIRING',
     sad: 'PAYS LESS',
     puzzled: 'WAIT',
-  } as Record<Mood, string>,
+  },
   peek: { month: 'a month', hour: 'an hour', check: 'Check your entries', go: 'See answer' },
   answer: {
     figures: 'The two jobs in numbers',

@@ -1,4 +1,4 @@
-import type { Mood } from '../Sulit'
+import type { Mood } from './Sulit'
 
 export interface SceneProps {
   mood: Mood

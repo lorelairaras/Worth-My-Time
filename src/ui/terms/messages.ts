@@ -1,7 +1,7 @@
-import type { Kind } from '../form/fields'
-import { payField } from '../form/fields'
-import type { Text } from '../text'
-import { count, pesos } from './format'
+import type { Kind } from '../../form/fields'
+import { payField } from '../../form/fields'
+import type { Text } from '../../text'
+import { count, pesos } from '../../text/format'
 
 /** What a message can ask for. All but the last are about the new offer. */
 export type Ask = 'tried' | 'either' | 'pay' | 'days' | 'allowance'

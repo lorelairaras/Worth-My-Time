@@ -1,4 +1,4 @@
-import { Dial, Face, paint, Rays } from '../Sulit'
+import { Dial, Face, paint, Rays } from './Sulit'
 import { Sign, type SceneProps } from './Sign'
 
 const colours = {

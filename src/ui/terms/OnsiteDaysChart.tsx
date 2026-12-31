@@ -1,6 +1,6 @@
-import type { OnsiteDayPoint } from '../engine/solve'
-import { useText } from '../text'
-import { count, peso } from './format'
+import type { OnsiteDayPoint } from '../../engine/solve'
+import { useText } from '../../text'
+import { count, peso } from '../../text/format'
 
 interface Props {
   points: OnsiteDayPoint[]

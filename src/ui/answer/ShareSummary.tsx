@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import type { Estimate } from '../engine/estimate'
-import type { Side } from '../form/fields'
-import { useText } from '../text'
-import { Checkbox } from './components/Checkbox'
-import { CopyText } from './components/CopyText'
-import { Dialog } from './components/Dialog'
-import { summary } from './words'
+import type { Estimate } from '../../engine/estimate'
+import type { Side } from '../../form/fields'
+import { useText } from '../../text'
+import { Checkbox } from '../components/Checkbox'
+import { CopyText } from '../components/CopyText'
+import { Dialog } from '../components/Dialog'
+import { summary } from '../words'
 
 interface Props {
   jobs: Record<Side, Estimate>

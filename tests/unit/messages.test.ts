@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { en } from '../../src/text/en'
 import { fil } from '../../src/text/fil'
-import { asksFor, hasBlanks, writeMessage, type Suggestions } from '../../src/ui/messages'
+import { asksFor, hasBlanks, writeMessage, type Suggestions } from '../../src/ui/terms/messages'
 
 /** The example offer: ₱60,000 onsite. The sliders have not moved. */
 const example: Suggestions = {

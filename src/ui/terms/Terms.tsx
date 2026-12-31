@@ -7,17 +7,17 @@ import {
   withSalary,
   type Estimate,
   type Offer,
-} from '../engine/estimate'
-import { payRange } from '../engine/rules'
-import { byOnsiteDays, matchingSalary, mostOnsiteDays } from '../engine/solve'
-import { payField, type Kind } from '../form/fields'
-import type { OfferForm } from '../form/validate'
-import { useText } from '../text'
-import { Button } from './components/Button'
-import { Slider } from './components/Slider'
-import { count, peso, pesos } from './format'
+} from '../../engine/estimate'
+import { payRange } from '../../engine/rules'
+import { byOnsiteDays, matchingSalary, mostOnsiteDays } from '../../engine/solve'
+import { payField, type Kind } from '../../form/fields'
+import type { OfferForm } from '../../form/validate'
+import { useText } from '../../text'
+import { Button } from '../components/Button'
+import { Slider } from '../components/Slider'
+import { count, peso, pesos } from '../../text/format'
 import { OnsiteDaysChart } from './OnsiteDaysChart'
-import { hours, losesMoney, monthlyCash } from './words'
+import { hours, losesMoney, monthlyCash } from '../words'
 import { WriteMessage, type Drafts } from './WriteMessage'
 
 interface Props {

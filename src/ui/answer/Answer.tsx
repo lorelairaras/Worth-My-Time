@@ -1,12 +1,12 @@
 import type { MouseEventHandler } from 'react'
-import type { Estimate, Offer } from '../engine/estimate'
-import { sides, type Kind, type Side } from '../form/fields'
-import { useText } from '../text'
-import { Button } from './components/Button'
-import { CompareTable } from './components/CompareTable'
-import { peso } from './format'
+import type { Estimate, Offer } from '../../engine/estimate'
+import { sides, type Kind, type Side } from '../../form/fields'
+import { useText } from '../../text'
+import { Button } from '../components/Button'
+import { CompareTable } from '../components/CompareTable'
+import { peso } from '../../text/format'
 import { MonthBlocks } from './MonthBlocks'
-import { hours, losesMoney, monthlyCash } from './words'
+import { hours, losesMoney, monthlyCash } from '../words'
 
 interface Props {
   jobs: Record<Side, Estimate>

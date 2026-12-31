@@ -1,6 +1,6 @@
-import type { Side } from '../form/fields'
-import { useText } from '../text'
-import { count } from './format'
+import type { Side } from '../../form/fields'
+import { useText } from '../../text'
+import { count } from '../../text/format'
 
 interface Props {
   side: Side

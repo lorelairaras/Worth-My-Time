@@ -1,4 +1,4 @@
-import { useText } from '../text'
+import { useText } from '../../text'
 
 /** What SSS, HMO and other short names mean. Always on the page, because the form uses them. */
 export function ShortNames() {

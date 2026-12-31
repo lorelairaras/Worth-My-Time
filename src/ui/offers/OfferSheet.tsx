@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { estimate } from '../engine/estimate'
+import { estimate } from '../../engine/estimate'
 import {
   fieldId,
   fieldOf,
@@ -9,7 +9,7 @@ import {
   sides,
   type FieldName,
   type Side,
-} from '../form/fields'
+} from '../../form/fields'
 import {
   isUsed,
   readOffer,
@@ -18,13 +18,13 @@ import {
   type OfferForm,
   type OwnItem,
   type Problem,
-} from '../form/validate'
-import { useText } from '../text'
-import { Choice } from './components/Choice'
-import { NumberField } from './components/NumberField'
-import { Row } from './components/Row'
-import { Select } from './components/Select'
-import { peso } from './format'
+} from '../../form/validate'
+import { useText } from '../../text'
+import { Choice } from '../components/Choice'
+import { NumberField } from '../components/NumberField'
+import { Row } from '../components/Row'
+import { Select } from '../components/Select'
+import { peso } from '../../text/format'
 import { OwnItems } from './OwnItems'
 
 interface Props {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { Estimate } from '../engine/estimate'
-import { losesMoney, monthlyCash } from './words'
+import type { Estimate } from '../../engine/estimate'
+import { losesMoney, monthlyCash } from '../words'
 
 /**
  * Sulit, the mascot. The name is Filipino for "worth it".

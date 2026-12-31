@@ -1,12 +1,12 @@
 import { useRef } from 'react'
-import { fieldId, ownFits, ownLimit, ownTypes } from '../form/fields'
-import { ownField, tidy, type Form, type OwnItem, type Problem } from '../form/validate'
-import { useText } from '../text'
-import { Button } from './components/Button'
-import { NumberField } from './components/NumberField'
-import { Row } from './components/Row'
-import { Select } from './components/Select'
-import { TextField } from './components/TextField'
+import { fieldId, ownFits, ownLimit, ownTypes } from '../../form/fields'
+import { ownField, tidy, type Form, type OwnItem, type Problem } from '../../form/validate'
+import { useText } from '../../text'
+import { Button } from '../components/Button'
+import { NumberField } from '../components/NumberField'
+import { Row } from '../components/Row'
+import { Select } from '../components/Select'
+import { TextField } from '../components/TextField'
 
 interface Props {
   form: Form

@@ -1,7 +1,7 @@
 import type { Mode, Offer } from '../engine/estimate'
 import { minimumWageLimit, payRange } from '../engine/rules'
 import { en, type Text } from '../text'
-import { count } from '../ui/format'
+import { count } from '../text/format'
 import {
   fieldNames,
   fieldOf,

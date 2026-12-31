@@ -1,4 +1,4 @@
-import { Figure, paint } from '../Sulit'
+import { Figure, paint } from './Sulit'
 import { Sign, type SceneProps } from './Sign'
 
 const pale = '#f4f7f5'

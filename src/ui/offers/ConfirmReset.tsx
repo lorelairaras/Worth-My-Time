@@ -1,6 +1,6 @@
-import { useText } from '../text'
-import { Button } from './components/Button'
-import { Dialog } from './components/Dialog'
+import { useText } from '../../text'
+import { Button } from '../components/Button'
+import { Dialog } from '../components/Dialog'
 
 export function ConfirmReset({ onClose, onReset }: { onClose: () => void; onReset: () => void }) {
   const t = useText()

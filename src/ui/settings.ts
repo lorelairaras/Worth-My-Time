@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { languages, type Language } from '../text'
 
 export const themes = ['light', 'dark'] as const
-export type Theme = (typeof themes)[number]
+type Theme = (typeof themes)[number]
 
 const darkDevice = () => window.matchMedia('(prefers-color-scheme: dark)')
 const inAddress = () => new URLSearchParams(window.location.search)

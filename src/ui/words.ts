@@ -1,7 +1,7 @@
 import type { Estimate } from '../engine/estimate'
 import type { Centavos } from '../engine/payroll'
 import { en, type Text } from '../text'
-import { count, peso } from './format'
+import { count, peso } from '../text/format'
 
 export const monthlyCash = (job: Estimate): Centavos => Math.round(job.regularCashYear / 12)
 
