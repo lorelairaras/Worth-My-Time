@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path'
 import { expect, test } from 'vitest'
 
 const documents = readdirSync('docs').filter((name) => name.endsWith('.md'))
-const pages = ['README.md', 'CONTRIBUTING.md', ...documents.map((name) => `docs/${name}`)]
+const guides = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'HANDOVER.md', 'SECURITY.md']
+const pages = [...guides, ...documents.map((name) => `docs/${name}`)]
 const linkToFile = /\]\(([^)#:]+)(?:#[^)]*)?\)/g
 
 test.each(pages)('links to files in this project open: %s', (page) => {

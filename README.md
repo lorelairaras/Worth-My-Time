@@ -182,7 +182,7 @@ flowchart LR
 | `src/ui/terms`      | What to ask for, the sliders and the message                         |
 | `src/ui/scenes`     | Sulit and the pictures                                               |
 | `src/ui/components` | Standard buttons, boxes and tables that every screen shares          |
-| `src/ui/styles`     | Layout and colors. Every color is in `tokens.css`                    |
+| `src/ui/styles`     | Layout and colors. Shared colors are in `tokens.css`                 |
 | `brand`             | The source of the brand sheet                                        |
 | `tests`             | Tests for the calculations, the words and the whole app in a browser |
 | `docs`              | The project's documents                                              |
@@ -213,7 +213,7 @@ Next, in order:
 
 ## 11. Run it yourself
 
-You need [Node](https://nodejs.org) 22 or newer.
+You need [Node](https://nodejs.org) 24, or 22.13 and later in version 22.
 
 ```sh
 npm ci
@@ -224,6 +224,6 @@ If Windows PowerShell blocks `npm`, type `npm.cmd` instead. [CONTRIBUTING.md](CO
 
 ## 12. Documents and references
 
-The [documents index](docs/README.md) lists the specification, pay rules, test records and plans.
+The [documents index](docs/README.md) lists the specification, pay rules, test records and plans. [What changed](CHANGELOG.md) and the [handover notes](HANDOVER.md) are beside this file.
 
 [1] Stutzer, A., & Frey, B. S. (2008). Stress that doesn't pay: The commuting paradox. _Scandinavian Journal of Economics_, 110(2), 339–366.

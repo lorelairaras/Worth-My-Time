@@ -1,11 +1,11 @@
 {
   "name": "worth-my-time-ph",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "description": "Compare two Philippine job offers by take-home pay, work costs and time.",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",
