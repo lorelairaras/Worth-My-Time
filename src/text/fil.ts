@@ -251,6 +251,60 @@ export const fil: Text = {
     undo: 'Ibalik',
   },
 
+  message: {
+    worth:
+      'Karapat-dapat ka sa trabahong nakakapamuhay ka nang maayos, hindi lang nakakaraos. Okay lang humingi ng higit pa.',
+    open: 'Sumulat ng mensahe',
+    title: 'Humingi ng mas magandang kondisyon',
+    intro:
+      'Baguhin ang kahit ano, saka kopyahin sa email o chat mo. Hindi ito ipinapadala ng app na ito.',
+    about: 'Ano ang hihingin',
+    abouts: {
+      tried: 'Alok: ang sinubukan ko',
+      either: 'Alok: sahod o araw na onsite',
+      pay: 'Alok: dagdag na sahod',
+      days: 'Alok: bawas na onsite',
+      allowance: 'Trabaho ngayon: allowance',
+    },
+    language: 'Wika ng mensahe',
+    box: 'Ang mensahe mo',
+    tips: 'Punan ang mga nasa [bracket] at tingnan ang bawat numero. Sadyang hindi binabanggit sa mensahe ang sahod mo ngayon. Kapag binago mo ang alok o ang mga slider, bagong mensahe ang isusulat.',
+    government:
+      'Karaniwang ayon sa salary grade ang sahod sa gobyerno, kaya maaaring mas mahirap itong baguhin.',
+    fillIn: 'Punan ang mga nasa [bracket] bago mo ito ipadala.',
+    restart: 'Alisin ang mga binago ko',
+
+    greeting: 'Magandang araw po, [pangalan],',
+    thanks:
+      'Salamat po sa alok para sa posisyong [posisyon]. Interesado po ako, at gusto ko po sanang pag-usapan ang mga kondisyon.',
+    amount: {
+      salary: (pay) => `basic pay na ${pay} bawat buwan`,
+      rate: (pay) => `basic pay na ${pay} bawat araw`,
+      income: (pay) => `bayad na ${pay} bawat buwan`,
+    },
+    remote: 'remote araw-araw',
+    onsite: 'onsite araw-araw',
+    someDays: (days) => `hanggang ${days} lang bawat buwan at remote sa ibang araw`,
+    askPay: (amount, offered) => `Puwede po ba ang ${amount}, sa halip na ${offered}?`,
+    askDays: (schedule, amount) =>
+      `Puwede po bang ${schedule}? Ayos po sa akin ang inaalok na ${amount}.`,
+    askBoth: (amount, schedule) => `Puwede po ba ang ${amount}, at ${schedule}?`,
+    askEither: 'Puwede po ba ang isa sa mga ito?',
+    payOption: (amount) => `${amount}, sa iskedyul na inaalok`,
+    daysOption: (schedule, amount) => `${schedule}, sa inaalok na ${amount}`,
+    becauseTravel:
+      'Hinihiling ko po ito dahil may gastos at oras ang biyahe sa mga araw na onsite, at gusto ko pong magtagal at maging mahusay sa trabahong ito.',
+    becauseTime:
+      'Hinihiling ko po ito dahil ikinumpara ko ang sahod sa oras at gastos sa trabaho, at gusto ko pong magtagal at maging mahusay sa trabahong ito.',
+    discuss: 'Handa po akong pag-usapan ito para makahanap tayo ng ayos na mabuti sa ating dalawa.',
+    closing: 'Salamat po,\n[pangalan mo]',
+    allowance: [
+      'Gusto ko po sanang pag-usapan muli ang sahod ko ngayon, batay sa mga responsibilidad at naiambag ko sa nakaraang [bilang] buwan.',
+      'Dahil sa tungkulin ko at sa mga inaasahan sa [mga partikular na gawain], puwede po ba nating pag-usapan ang regular na allowance bukod sa basic pay ko? Maaari po itong para sa [biyahe, komunikasyon o performance].',
+      'Handa po akong pag-usapan ito para makahanap ng ayos na mabuti sa negosyo at sa akin.',
+    ],
+  },
+
   breakdown: {
     title: 'Paano namin nakuha ang mga numerong ito',
     entered: 'Mga inilagay',

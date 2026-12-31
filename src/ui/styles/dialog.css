@@ -45,6 +45,13 @@ dialog li a {
 dialog .actions {
   margin-top: 20px;
 }
+.message {
+  display: grid;
+  gap: 20px;
+}
+.message .actions {
+  margin-top: 0;
+}
 .share-text {
   padding: 18px 20px;
   border-radius: var(--radius);

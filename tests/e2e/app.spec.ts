@@ -264,6 +264,70 @@ test('the shared summary hides pay until asked', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Share a summary' })).toBeFocused()
 })
 
+test('writes a message to ask for better terms', async ({ page }) => {
+  await page.getByRole('button', { name: 'Write a message' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Ask for better terms' })
+  const message = dialog.getByRole('textbox', { name: 'Your message' })
+  const about = dialog.getByRole('combobox', { name: 'What to ask for' })
+  await expect(message).toHaveValue(/₱63,933[^]*17 onsite days/)
+  // Pay in the current job stays out of it.
+  await expect(message).not.toHaveValue(/45,000|230\.58/)
+  await noSeriousProblems(page)
+
+  // Edits belong to one message and are still there after looking at another, or closing.
+  await message.fill('My own words')
+  await about.selectOption('Current job: an allowance')
+  await expect(message).toHaveValue(/regular allowance/)
+  await dialog.getByRole('radio', { name: 'Filipino' }).check()
+  await expect(message).toHaveValue(/Magandang araw po/)
+  await expect(message).toHaveAttribute('lang', 'fil')
+  await dialog.getByRole('radio', { name: 'English' }).check()
+  await about.selectOption('Offer: pay or onsite days')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Write a message' })).toBeFocused()
+  await page.getByRole('button', { name: 'Write a message' }).click()
+  await about.selectOption('Offer: pay or onsite days')
+  await expect(message).toHaveValue('My own words')
+  await dialog.getByRole('button', { name: 'Undo my changes' }).click()
+  await expect(message).toHaveValue(/₱63,933/)
+  await expect(message).toBeFocused()
+
+  await page.setViewportSize({ width: 320, height: 640 })
+  expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0)
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  const pay = page.getByRole('slider', { name: /Basic pay/ })
+  await pay.focus()
+  await page.keyboard.press('End')
+  await page.getByRole('button', { name: 'Write a message' }).click()
+  await expect(about).toHaveValue('tried')
+})
+
+test('never offers a message for terms that leave the person worse off', async ({ page }) => {
+  const options = async () => {
+    await page.getByRole('button', { name: 'Write a message' }).click()
+    const values = await page.locator('#message-ask option').allTextContents()
+    await page.keyboard.press('Escape')
+    return values
+  }
+  // ₱100 more pay, but every day onsite in place of 8.
+  await choose(page, 'New offer', 'Hybrid')
+  await field(page, 'New offer', 'Onsite days each month').fill('8')
+  await page.getByRole('slider', { name: /Basic pay/ }).focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await options()).toContain('Offer: the terms I tried')
+  await page.getByRole('slider', { name: /Onsite days/ }).focus()
+  await page.keyboard.press('End')
+  expect(await options()).toEqual(['Current job: an allowance'])
+
+  // A small raise above the minimum wage makes all of the pay taxable.
+  await choose(page, 'New offer', 'Remote')
+  await page.getByRole('combobox', { name: 'New offer Kind of work' }).selectOption('Minimum wage')
+  await field(page, 'New offer', 'Basic pay each month').fill('29000')
+  await page.getByRole('slider', { name: /Basic pay/ }).focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await options()).not.toContain('Offer: the terms I tried')
+})
+
 test('reset asks first', async ({ page }) => {
   const salary = field(page, 'Current job', 'Basic pay each month')
   await salary.fill('30000')

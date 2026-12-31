@@ -20,6 +20,7 @@ import { ShareSummary } from './ShareSummary'
 import { moodOf } from './Sulit'
 import { Terms } from './Terms'
 import { shortVerdict, verdict } from './words'
+import type { Drafts } from './WriteMessage'
 
 type OpenDialog = 'how' | 'share' | 'reset' | null
 
@@ -35,6 +36,7 @@ export function App() {
   const [form, setForm] = useState<Form>(example)
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set())
   const [open, setOpen] = useState<OpenDialog>(null)
+  const [drafts, setDrafts] = useState<Drafts>({})
   const [spoken, setSpoken] = useState('')
   const [answerBelow, setAnswerBelow] = useState(false)
   const answer = useRef<HTMLElement>(null)
@@ -49,6 +51,7 @@ export function App() {
   const startFrom = (next: Form) => {
     setForm(next)
     setTouched(new Set())
+    setDrafts({})
   }
 
   // Everything below is worked out again from the form each time it changes.
@@ -189,6 +192,9 @@ export function App() {
               current={jobs.a}
               offer={offers.b}
               kind={form.b.kind}
+              currentKind={form.a.kind}
+              drafts={drafts}
+              onDraft={(start, edited) => setDrafts((now) => ({ ...now, [start]: edited }))}
               onUse={(part) => {
                 change('b', part)
                 // The same goes for taxed items, which this kind of work left out.

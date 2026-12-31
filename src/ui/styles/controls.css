@@ -1,6 +1,7 @@
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -65,7 +66,8 @@ button {
 
 /* A text field with its unit. The input fills the box, so all of it can be tapped. */
 .box,
-.select {
+.select,
+.textarea {
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--edge);
@@ -102,6 +104,12 @@ button {
 }
 .unit {
   font-size: var(--text-small);
+}
+.textarea {
+  display: block;
+  padding: 14px 16px;
+  line-height: 1.6;
+  resize: vertical;
 }
 .select {
   padding: 0 8px;

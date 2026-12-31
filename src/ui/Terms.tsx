@@ -18,16 +18,20 @@ import { Slider } from './components/Slider'
 import { count, peso, pesos } from './format'
 import { OnsiteDaysChart } from './OnsiteDaysChart'
 import { hours, losesMoney, monthlyCash } from './words'
+import { WriteMessage, type Drafts } from './WriteMessage'
 
 interface Props {
   current: Estimate
   offer: Offer
   /** The kind of work offered. It decides how pay is quoted. */
   kind: Kind
+  currentKind: Kind
   onUse: (part: Partial<OfferForm>) => void
+  drafts: Drafts
+  onDraft: (start: string, edited: string) => void
 }
 
-export function Terms({ current, offer, kind, onUse }: Props) {
+export function Terms({ current, offer, kind, currentKind, onUse, drafts, onDraft }: Props) {
   const t = useText()
   const say = t.terms
   const quoted = payField(kind)
@@ -43,11 +47,16 @@ export function Terms({ current, offer, kind, onUse }: Props) {
     [current, offer]
   )
 
+  const message = { currentKind, drafts, onDraft }
+
   if (losesMoney(current))
     return (
       <section className="terms">
-        <h2>{say.title}</h2>
-        <p>{say.currentLoses}</p>
+        <div className="terms-words">
+          <h2>{say.title}</h2>
+          <p>{say.currentLoses}</p>
+          <WriteMessage {...message} suggestions={null} />
+        </div>
       </section>
     )
 
@@ -143,6 +152,19 @@ export function Terms({ current, offer, kind, onUse }: Props) {
           </dl>
         )}
         {travels && limit === null && ways > 0 && <p>{say.onsiteNotEnough(pesos(offer.salary))}</p>}
+        <WriteMessage
+          {...message}
+          suggestions={{
+            kind,
+            workdays: offer.days,
+            offered: { pay: offer.salary, ...(travels && { days: offered }) },
+            tried: { pay: salary, ...(travels && { days: onsiteDays }) },
+            triedIsBetter: !losesMoney(job) && job.hourly > estimate(offer).hourly,
+            // Pay that already matches gives no reason to ask for more.
+            matchingPay: enoughNow ? null : match,
+            matchingDays: travels && !enoughNow ? limit : null,
+          }}
+        />
       </div>
 
       <div className="try">

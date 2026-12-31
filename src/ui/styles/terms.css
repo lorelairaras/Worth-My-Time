@@ -23,6 +23,13 @@
   font-weight: 780;
   line-height: 1.2;
 }
+.write {
+  max-width: 48ch;
+  margin-top: 28px;
+}
+.write > .button {
+  margin-top: 16px;
+}
 .try {
   display: grid;
   align-content: start;

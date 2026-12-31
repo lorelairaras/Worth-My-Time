@@ -267,6 +267,61 @@ export const en = {
     undo: 'Undo',
   },
 
+  // A ready message to a recruiter or a manager. Square brackets mark what the person fills in.
+  message: {
+    worth: 'You deserve a job that lets you live, not only survive. It is okay to ask for more.',
+    open: 'Write a message',
+    title: 'Ask for better terms',
+    intro:
+      'Change anything you like, then copy it into your email or chat. This app does not send it.',
+    about: 'What to ask for',
+    abouts: {
+      tried: 'Offer: the terms I tried',
+      either: 'Offer: pay or onsite days',
+      pay: 'Offer: more pay',
+      days: 'Offer: fewer onsite days',
+      allowance: 'Current job: an allowance',
+    },
+    language: 'Language of the message',
+    box: 'Your message',
+    tips: 'Fill in the parts in [brackets] and check every number. The message leaves out your current pay on purpose. Changing the offer or the sliders writes a new one.',
+    government:
+      'Government pay usually follows a salary grade, so there may be less room to change it.',
+    fillIn: 'Fill in the parts in [brackets] before you send it.',
+    restart: 'Undo my changes',
+
+    greeting: 'Hi [name],',
+    thanks:
+      'Thank you for the offer for the [position] role. I am interested, and I would like to talk about the terms.',
+    amount: {
+      salary: (pay: string) => `basic pay of ${pay} a month`,
+      rate: (pay: string) => `basic pay of ${pay} a day`,
+      income: (pay: string) => `pay of ${pay} a month`,
+    },
+    remote: 'a fully remote schedule',
+    onsite: 'a fully onsite schedule',
+    someDays: (days: string) => `${days} a month at most, with the rest remote`,
+    askPay: (amount: string, offered: string) =>
+      `Could you offer ${amount}, instead of ${offered}?`,
+    askDays: (schedule: string, amount: string) =>
+      `Could you offer ${schedule}? The offered ${amount} works for me.`,
+    askBoth: (amount: string, schedule: string) => `Could you offer ${amount}, and ${schedule}?`,
+    askEither: 'Could you offer one of these?',
+    payOption: (amount: string) => `${amount}, on the offered schedule`,
+    daysOption: (schedule: string, amount: string) => `${schedule}, at the offered ${amount}`,
+    becauseTravel:
+      'I ask because travel on onsite days takes time and money, and I want to do this job well for the long term.',
+    becauseTime:
+      'I ask because I compared the pay with the hours and the costs of working, and I want to do this job well for the long term.',
+    discuss: 'I am happy to discuss this and find a setup that works for both of us.',
+    closing: 'Thank you,\n[your name]',
+    allowance: [
+      'I would like to revisit my current pay, in light of my responsibilities and contributions over the past [number] months.',
+      'Given my role and the expectations around [specific tasks], could we explore adding a regular allowance on top of my basic pay? It could be for [transport, communication or performance].',
+      'I am happy to discuss this and find a setup that works well for both the business and me.',
+    ],
+  },
+
   breakdown: {
     title: 'How we got these numbers',
     entered: 'What was entered',
