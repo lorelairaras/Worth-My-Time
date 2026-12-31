@@ -2,7 +2,12 @@
 
 Compare two jobs in the Philippines by what you keep and the hours they take. The app works out take-home pay, takes off work costs, counts travel as time, and shows the salary or number of onsite days that would make an offer worth it.
 
-![The offer form beside the answer, with a month drawn as one block per hour](docs/images/desktop_v1.0.0.png)
+![The offer form beside the answer. Sulit, a sun with a clock face, drives a jeepney with a sign that says Tiring](docs/images/desktop_v2.0.0.png)
+
+- **Kinds of work:** private, minimum wage, daily paid, government and freelance
+- **Pay and benefits:** 13th and 14th month, bonuses, allowances, night pay, paid leave, HMO, signing bonus, and items you add yourself
+- **For everyone:** English and Filipino, light and dark, keyboard and screen reader support, phones and large text
+- **Private:** no account, no ads, and nothing kept unless you save a file on your own device
 
 **Status:** working, not yet launched. The rates come from published sources, and the rules register says how each was checked. No payroll professional has reviewed them. The example offers are made up.
 
@@ -17,31 +22,38 @@ npm run dev
 
 If Windows PowerShell blocks `npm`, type `npm.cmd` instead.
 
-| Command            | What it does                                                                  |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `npm run build`    | Checks types and writes the static site to `dist/`                            |
-| `npm test`         | Payroll, form and wording tests                                               |
-| `npm run test:e2e` | Browser tests against the built site. Run `npx playwright install` once first |
-| `npm run check`    | Everything CI checks except the package audit                                 |
+| Command                  | What it does                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| `npm run build`          | Checks types and writes the static site to `dist/`                            |
+| `npm test`               | Payroll, form and wording tests                                               |
+| `npm run test:e2e`       | Browser tests against the built site. Run `npx playwright install` once first |
+| `npm run check`          | Everything CI checks except the package audit                                 |
+| `npm run brand -- 1.1.0` | Prints the brand sheet to `docs/` with that version                           |
 
 ## Where things are
 
-| Folder       | Contents                                                           |
-| ------------ | ------------------------------------------------------------------ |
-| `src/engine` | Payroll rules and calculations. No interface code, no dependencies |
-| `src/form`   | Fields, limits and validation                                      |
-| `src/ui`     | Screens, charts, wording and styles                                |
-| `tests`      | Unit tests and browser tests                                       |
+| Folder              | Contents                                                           |
+| ------------------- | ------------------------------------------------------------------ |
+| `src/engine`        | Payroll rules and calculations. No interface code, no dependencies |
+| `src/form`          | Fields, limits, checks and saved files                             |
+| `src/text`          | Every word in the app, one file for each language                  |
+| `src/ui`            | Screens and charts                                                 |
+| `src/ui/components` | The standard buttons, boxes, rows and tables that screens share    |
+| `src/ui/scenes`     | The picture for each place of work                                 |
+| `src/ui/styles`     | Colors, sizes and layout. Colors are all in `tokens.css`           |
+| `brand`             | The brand sheet's source                                           |
+| `tests`             | Unit tests and browser tests                                       |
 
-- [Product specification](docs/product-spec_v1.1.0.md): scope, architecture, design and launch steps
-- [Payroll rules register](docs/rules-register_v1.1.0.md): every rate, its source and how it was checked
-- [Payroll review pack](docs/payroll-review-pack_v1.2.2.md): 13 cases and 11 questions for a payroll professional
-- [Pilot plan](docs/pilot-plan_v1.1.3.md): how to test the app with 10 job seekers, with a session script and form
-- [QA record](docs/qa-record_v1.2.0.md): what was tested, what was found and what is still open
+- [Product specification](docs/product-spec_v2.0.1.md): scope, architecture, design and launch steps
+- [Brand sheet](docs/brand-sheet_v1.1.0.pdf): Sulit, the logo and the colors
+- [Payroll rules register](docs/rules-register_v1.2.0.md): every rate, its source and how it was checked
+- [Payroll review pack](docs/payroll-review-pack_v1.2.2.md): 13 cases and 11 questions for a payroll professional, with [a second pack](docs/payroll-review-pack-2_v1.0.0.md) for the other kinds of work
+- [Pilot plan](docs/pilot-plan_v1.1.4.md): how to test the app with 10 job seekers, with a session script and form
+- [QA record](docs/qa-record_v2.0.0.md): what was tested, what was found and what is still open
 
 ## Privacy
 
-There is no account, storage, analytics or server. The built page carries a security policy that stops scripts from opening connections, and a browser test checks it.
+There is no account, ads, storage, analytics or server. Language and colors are kept in the page address, and pay never is. The built page carries a security policy that stops scripts from opening connections, and a browser test checks it.
 
 ## Hosting
 
@@ -49,6 +61,6 @@ There is no account, storage, analytics or server. The built page carries a secu
 
 ## Contributing
 
-Use [Conventional Commits](https://www.conventionalcommits.org/). Changing a rate means updating the rules register, `src/engine/rules.ts` and the tests together. Documents in `docs/` are versioned by filename: make a new file for each edit and keep the old one.
+Use [Conventional Commits](https://www.conventionalcommits.org/). Every new phrase goes in both files in `src/text`, or the build stops. Changing a rate means updating the rules register, `src/engine/rules.ts` and the tests together. Documents in `docs/` are versioned by filename: make a new file for each edit and keep the old one.
 
-Archivo is used under the SIL Open Font License 1.1.
+Archivo and Baloo 2 are used under the SIL Open Font License 1.1.
