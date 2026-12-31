@@ -6,6 +6,7 @@ Compare two jobs in the Philippines by what you keep and the hours they take. Th
 
 - **Kinds of work:** private, minimum wage, daily paid, government and freelance
 - **Pay and benefits:** 13th and 14th month, bonuses, allowances, night pay, paid leave, HMO, signing bonus, and items you add yourself
+- **What to ask for:** the pay or onsite days that would match your current job, and a ready message to a recruiter or manager
 - **For everyone:** English and Filipino, light and dark, keyboard and screen reader support, phones and large text
 - **Private:** no account, no ads, and nothing kept unless you save a file on your own device
 
@@ -44,12 +45,13 @@ If Windows PowerShell blocks `npm`, type `npm.cmd` instead.
 | `brand`             | The brand sheet's source                                           |
 | `tests`             | Unit tests and browser tests                                       |
 
-- [Product specification](docs/product-spec_v2.1.1.md): scope, architecture, design and launch steps
+- [Product specification](docs/product-spec_v2.2.0.md): the locked scope, architecture, design and launch steps
 - [Brand sheet](docs/brand-sheet_v1.1.0.pdf): Sulit, the logo and the colors
 - [Payroll rules register](docs/rules-register_v1.2.0.md): every rate, its source and how it was checked
+- [Yearly rate check](docs/yearly-rate-check_v1.0.0.md): what to confirm for 2027 and each year after
 - [Payroll review pack](docs/payroll-review-pack_v1.2.3.md): 13 cases and 11 questions for a payroll professional, with [a second pack](docs/payroll-review-pack-2_v1.0.1.md) for the other kinds of work
 - [Pilot plan](docs/pilot-plan_v1.1.4.md): how to test the app with 10 job seekers, with a session script and form
-- [QA record](docs/qa-record_v2.1.0.md): what was tested, what was found and what is still open
+- [QA record](docs/qa-record_v2.2.0.md): what was tested, what was found and what is still open
 
 ## Privacy
 
