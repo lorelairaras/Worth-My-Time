@@ -1,0 +1,61 @@
+:root {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: 'Archivo Variable', Arial, sans-serif;
+  font-size: 100%;
+  line-height: 1.55;
+}
+* {
+  box-sizing: border-box;
+}
+/* Room for the sticky job names and the result bar, so they never cover what has focus. */
+html {
+  scroll-padding: 6rem 0 7rem;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+.verdict {
+  font-family: var(--display);
+  font-weight: 780;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--text-display);
+}
+h2 {
+  font-size: var(--text-title);
+}
+h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+a {
+  color: var(--action);
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.print-only {
+  display: none;
+}

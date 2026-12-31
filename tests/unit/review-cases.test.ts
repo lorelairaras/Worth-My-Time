@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { payroll } from '../../src/engine/payroll'
+import { freelancePay, governmentPay, payroll } from '../../src/engine/payroll'
 
 /**
  * The cases in docs/payroll-review-figures_v1.1.0.md. The figures were worked out from the rules
@@ -35,3 +35,23 @@ test.each([
     ])
   }
 )
+
+/**
+ * The cases in docs/payroll-review-figures-2_v1.0.0.md, worked out by hand from the rules
+ * register, in pesos: contributions a month, all tax for the year, and pay kept for the year.
+ */
+test.each([
+  [14, governmentPay(30_000), 3_650, 9_930, 400_270],
+  [15, governmentPay(50_000), 5_950, 52_220, 610_380],
+  [16, freelancePay(10_000), 2_410, 0, 91_080],
+  [17, freelancePay(50_000), 8_180, 28_000, 473_840],
+  [18, payroll(20_000, 0, false, { allowance: 5_000 }), 1_950, 3_990, 292_610],
+  [19, payroll(40_000, 0, false, { rice: 3_000, extraMonths: 1 }), 2_950, 31_420, 529_180],
+  [20, payroll(1_000 * 22), 1_850, 0, 263_800],
+])('case %i', (_, pay, contributions, tax, kept) => {
+  expect([pay.contributions, pay.taxYear, pay.netYear]).toEqual([
+    contributions * 100,
+    tax * 100,
+    kept * 100,
+  ])
+})

@@ -7,6 +7,10 @@ export default ts.config(
   { ignores: ['dist', '.tmp', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   ...ts.configs.strict,
-  { files: ['src/**/*.{ts,tsx}'], languageOptions: { globals: globals.browser } },
+  { files: ['{src,brand}/**/*.{ts,tsx}'], languageOptions: { globals: globals.browser } },
+  {
+    files: ['brand/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
   { files: ['src/**/*.{ts,tsx}'], ...hooks.configs.flat.recommended }
 )

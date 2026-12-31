@@ -1,0 +1,36 @@
+.scene {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  overflow: visible;
+}
+.scene-sign {
+  font-family: var(--display);
+  font-size: 27px;
+  font-weight: 800;
+}
+/* Headlights, the moon and lit windows belong to the dark theme. */
+.at-night,
+:root[data-theme='dark'] .by-day {
+  display: none;
+}
+:root[data-theme='dark'] .at-night {
+  display: revert;
+}
+/* One small bump when the answer or the place changes. */
+.scene-moves {
+  animation: bump 0.45s ease-out;
+}
+@keyframes bump {
+  35% {
+    transform: translateY(-7px);
+  }
+  70% {
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-moves {
+    animation: none;
+  }
+}

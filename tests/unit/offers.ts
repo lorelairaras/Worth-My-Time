@@ -5,7 +5,7 @@ export const remote: Offer = {
   mode: 'remote',
   days: 22,
   hours: 8,
-  office: 8,
+  onsiteDays: 8,
   minutes: 90,
   fare: 200,
   meals: 150,

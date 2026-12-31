@@ -1,0 +1,144 @@
+.skip {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 16px;
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--on-action);
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px var(--gutter);
+  background: var(--bar);
+  color: var(--on-bar);
+}
+.top .choice {
+  border-color: var(--on-bar);
+}
+.top .button-link {
+  color: inherit;
+}
+.top :focus-visible,
+.top :focus-visible + span {
+  outline-color: var(--on-bar);
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 780;
+  line-height: 1.2;
+}
+.wordmark img {
+  border-radius: 10px;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.settings .choice span {
+  padding: 0 12px;
+}
+
+/* The answer fills the window's right edge; the form keeps the page gutter. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 42vw);
+}
+.entry {
+  padding: 48px 40px 48px var(--gutter);
+}
+.lead {
+  max-width: 54ch;
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: var(--text-large);
+}
+.after-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 20px;
+  color: var(--soft);
+}
+
+.after-sheet > p {
+  flex: 1 1 18rem;
+}
+.file {
+  flex: 1 0 100%;
+}
+
+footer {
+  padding: 32px var(--gutter) 48px;
+  background: var(--wash);
+  color: var(--soft);
+}
+footer p {
+  max-width: 72ch;
+}
+
+/* On small screens the answer is below the form, so the result follows along here. */
+.peek {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 60px;
+  padding: 8px var(--gutter);
+  background: var(--night);
+  color: var(--on-night);
+  text-decoration: none;
+}
+.peek b {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 760;
+}
+.peek-go {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.peek:focus-visible {
+  outline-color: var(--on-night);
+  outline-offset: -6px;
+}
+
+@media (max-width: 60em) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry {
+    padding: 32px var(--gutter);
+  }
+}
+/* Very short windows, such as a zoomed-in page, have no room to spare for it. */
+/* Not needed when the answer sits beside the form, or when there is no room for it. */
+@media (min-width: 60.01em), (max-height: 22em), (max-width: 14em) {
+  .peek {
+    display: none;
+  }
+}

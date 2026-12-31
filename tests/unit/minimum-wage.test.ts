@@ -63,7 +63,7 @@ describe('choosing minimum wage in the form', () => {
     expect(read('30,000').problems).toEqual([])
     for (const pay of ['30,000.01', '6,000,000'])
       expect(read(pay).problems.map((p) => p.message)).toEqual([
-        'Above ₱30,000, choose Private as the kind of work.',
+        'Enter your minimum-wage pay for a month, up to ₱30,000. If you earn more, choose Private.',
       ])
   })
 })

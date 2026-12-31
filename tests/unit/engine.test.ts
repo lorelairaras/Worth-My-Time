@@ -1,7 +1,7 @@
 import { describe, expect, it, test } from 'vitest'
-import { estimate, paysAtLeast, withOfficeDays, type Offer } from '../../src/engine/estimate'
+import { estimate, paysAtLeast, withOnsiteDays, type Offer } from '../../src/engine/estimate'
 import { incomeTax, payroll } from '../../src/engine/payroll'
-import { byOfficeDays, matchingSalary, mostOfficeDays } from '../../src/engine/solve'
+import { byOnsiteDays, matchingSalary, mostOnsiteDays } from '../../src/engine/solve'
 import { onsite, remote } from './offers'
 
 const a = estimate(remote)
@@ -64,19 +64,19 @@ describe('bonuses', () => {
 
 describe('estimates', () => {
   it('matches the remote example worked by hand', () => {
-    expect([a.contributions, a.taxYear, a.costMonth, a.commuteTime, a.cashYear, a.hourly]).toEqual([
+    expect([a.contributions, a.taxYear, a.costMonth, a.travelTime, a.cashYear, a.hourly]).toEqual([
       307_500, 4_312_000, 150_000, 0, 48_698_000, 23_058,
     ])
   })
   it('matches the onsite example worked by hand', () => {
-    expect([b.taxYear, b.costMonth, b.commuteTime, b.cashYear, b.hourly]).toEqual([
+    expect([b.taxYear, b.costMonth, b.travelTime, b.cashYear, b.hourly]).toEqual([
       7_822_000, 770_000, 2_640, 56_798_000, 21_514,
     ])
     expect((b.regularCashYear - a.regularCashYear) / 12).toBe(550_000)
   })
   it('charges travel, food and time only on onsite days', () => {
     const h = estimate({ ...onsite, mode: 'hybrid' })
-    expect([h.commuteTime, h.mealsMonth, h.fareMonth, h.hourly]).toEqual([
+    expect([h.travelTime, h.mealsMonth, h.fareMonth, h.hourly]).toEqual([
       960, 120_000, 160_000, 27_204,
     ])
   })
@@ -120,14 +120,14 @@ describe('matching terms', () => {
     expect(matchingSalary(rich, onsite)).toBeNull()
   })
   it('finds the most onsite days', () => {
-    expect(mostOfficeDays(a, onsite)).toBe(17)
-    expect(mostOfficeDays(a, { ...onsite, salary: 12_000 })).toBeNull()
-    expect(mostOfficeDays(a, { ...onsite, salary: 120_000 })).toBe(22)
+    expect(mostOnsiteDays(a, onsite)).toBe(17)
+    expect(mostOnsiteDays(a, { ...onsite, salary: 12_000 })).toBeNull()
+    expect(mostOnsiteDays(a, { ...onsite, salary: 120_000 })).toBe(22)
   })
   it('covers no onsite days through every workday', () => {
-    const points = byOfficeDays(a, onsite)
+    const points = byOnsiteDays(a, onsite)
     expect(points.map((p) => p.days)).toEqual(Array.from({ length: 23 }, (_, i) => i))
     expect(points[22]?.hourly).toBe(b.hourly)
-    expect(withOfficeDays(onsite, 0).mode).toBe('remote')
+    expect(withOnsiteDays(onsite, 0).mode).toBe('remote')
   })
 })

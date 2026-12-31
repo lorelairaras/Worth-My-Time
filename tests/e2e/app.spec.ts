@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 const verdict = (page: Page) => page.locator('.verdict')
 const field = (page: Page, side: string, label: string) =>
@@ -11,7 +12,7 @@ const choose = (page: Page, side: string, mode: string) =>
     .check()
 const noSeriousProblems = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .withTags(['wcag2a', 'wcag2aa', 'wcag2aaa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
 }
@@ -56,17 +57,131 @@ test('a mistake removes the answer, explains itself and links to the field', asy
   await expect(page.getByText('What to ask for')).toHaveCount(0)
   await expect(salary).toHaveAttribute('aria-invalid', 'true')
   await noSeriousProblems(page)
-  await page.getByRole('button', { name: /New offer, basic pay each month/ }).click()
+  await page.getByRole('button', { name: /New offer, Basic pay each month/ }).click()
   await expect(salary).toBeFocused()
   await salary.fill('60000')
   await expect(verdict(page)).toContainText('₱5,500 more')
 })
 
-test('says when a kind of work is not covered', async ({ page }) => {
-  await page.getByRole('combobox', { name: 'New offer Kind of work' }).selectOption('Government')
-  await expect(verdict(page)).toHaveText('This kind of work is not covered yet.')
-  await expect(page.getByText(/GSIS/)).toBeVisible()
-  await expect(page.locator('.breakdown')).toHaveCount(0)
+test('every kind of work gets an answer, with what it takes for granted', async ({ page }) => {
+  const kind = page.getByRole('combobox', { name: 'New offer Kind of work' })
+  const row = (name: string) =>
+    page
+      .getByRole('row', { name: new RegExp(`^${name}`) })
+      .getByRole('cell')
+      .last()
+
+  await kind.selectOption('Government')
+  await field(page, 'New offer', 'Basic pay each month').fill('30000')
+  await expect(row('GSIS')).toHaveText('−₱2,700.00')
+  await expect(row('SSS')).toHaveText('₱0.00')
+  await expect(page.locator('.notes')).toContainText('satisfactory rating')
+
+  await kind.selectOption('Freelance')
+  await expect(field(page, 'New offer', 'Income each month')).toHaveValue('50,000')
+  await expect(row('SSS')).toHaveText('−₱5,280.00')
+  await expect(row('13th month pay')).toHaveText('₱0.00')
+  await expect(page.locator('.notes')).toContainText('8% income tax option')
+
+  await kind.selectOption('Daily paid')
+  await field(page, 'New offer', 'Pay each day').fill('800')
+  await expect(row('Basic pay or income')).toHaveText('₱17,600.00')
+  await expect(page.getByRole('slider', { name: 'Pay each day' })).toBeVisible()
+  await noSeriousProblems(page)
+})
+
+test('extra pay and paid leave are optional and change the answer', async ({ page }) => {
+  await page.getByText('More pay and benefits').click()
+  await field(page, 'New offer', '14th month and beyond').fill('1')
+  await field(page, 'New offer', 'Paid leave each year').fill('12')
+  await field(page, 'New offer', 'Signing bonus').fill('50000')
+  await expect(page.getByRole('row', { name: /^Other bonuses/ })).toContainText('₱60,000.00')
+  await expect(page.locator('.notes')).toContainText('signing bonus of ₱50,000 before tax')
+  await expect(page.locator('.notes')).toContainText('Paid leave is spread')
+  await noSeriousProblems(page)
+
+  // A mistake in a folded part opens it again.
+  await field(page, 'New offer', 'Paid leave each year').fill('x')
+  await page.getByText('More pay and benefits').click()
+  await page.getByRole('button', { name: /New offer, Paid leave each year/ }).click()
+  await expect(field(page, 'New offer', 'Paid leave each year')).toBeFocused()
+})
+
+test('people can add, count and remove their own items', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add an item' }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toBeFocused()
+  await page.keyboard.type('Gas card')
+  // A new item does not count as cash until someone says so.
+  await field(page, 'New offer', 'Gas card').fill('2000')
+  await expect(verdict(page)).toContainText('₱5,500 more each month')
+  await page.getByLabel('How it counts').selectOption('Cash each month, tax-free')
+  await field(page, 'New offer', 'Gas card').fill('2000')
+  await expect(page.getByRole('row', { name: /^Tax-free cash/ })).toContainText('₱2,000.00')
+  await expect(verdict(page)).toContainText('₱7,500 more each month')
+  await page.getByLabel('How it counts').selectOption('A cost each month')
+  await expect(verdict(page)).toContainText('₱3,500 more each month')
+  await noSeriousProblems(page)
+
+  await field(page, 'New offer', 'Gas card').fill('')
+  await page.getByRole('button', { name: /New offer, Gas card: Enter an amount/ }).click()
+  await expect(field(page, 'New offer', 'Gas card')).toBeFocused()
+  await page.getByRole('button', { name: 'Remove Gas card' }).click()
+  await expect(page.getByRole('button', { name: 'Add an item' })).toBeFocused()
+  await expect(verdict(page)).toContainText('₱5,500 more each month')
+})
+
+test('numbers can be saved to a file and opened again', async ({ page }) => {
+  await field(page, 'New offer', 'Basic pay each month').fill('71234')
+  await page.getByRole('button', { name: 'Add an item' }).click()
+  await page.keyboard.type('Car plan')
+  const waiting = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save to a file' }).click()
+  const download = await waiting
+  expect(download.suggestedFilename()).toBe('worth-my-time.json')
+  const path = await download.path()
+
+  await page.reload()
+  const picker = page.locator('input[type=file]')
+  await picker.setInputFiles({
+    name: 'other.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"hello":1}'),
+  })
+  await expect(page.getByText('Nothing was changed.')).toBeVisible()
+  await expect(field(page, 'New offer', 'Basic pay each month')).toHaveValue('60,000')
+  await picker.setInputFiles({
+    name: 'worth-my-time.json',
+    mimeType: 'application/json',
+    buffer: readFileSync(path),
+  })
+  await expect(page.getByText('File opened.')).toBeVisible()
+  await expect(field(page, 'New offer', 'Basic pay each month')).toHaveValue(/71,?234/)
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Car plan')
+  // Visiting a box without typing keeps Undo. Typing removes it, with its message.
+  const pay = field(page, 'New offer', 'Basic pay each month')
+  await pay.focus()
+  await pay.blur()
+  await expect(page.locator('.file').getByRole('button', { name: 'Undo' })).toBeVisible()
+  await pay.fill('1')
+  await expect(page.getByText('File opened.')).toBeHidden()
+  await pay.fill('71234')
+  await page.locator('.file').getByRole('button', { name: 'Undo' }).click()
+  await expect(field(page, 'New offer', 'Basic pay each month')).toHaveValue('60,000')
+  await expect(page.getByRole('button', { name: 'Open a file' })).toBeFocused()
+})
+
+test('language and colours switch, and survive a reload without storage', async ({ page }) => {
+  await page.getByRole('radio', { name: 'Filipino' }).check()
+  await page.getByRole('radio', { name: 'Madilim' }).check()
+  const html = page.locator('html')
+  await expect(html).toHaveAttribute('lang', 'fil')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expect(verdict(page)).toContainText('Sa bagong alok')
+  await noSeriousProblems(page)
+  await page.reload()
+  await expect(html).toHaveAttribute('lang', 'fil')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0)
 })
 
 test('sliders work from the keyboard and can update the offer', async ({ page }) => {
@@ -76,6 +191,10 @@ test('sliders work from the keyboard and can update the offer', async ({ page })
   await expect(days).toHaveValue('17')
   await expect(page.locator('.tried')).toContainText('more than your current job')
   await expect(verdict(page)).toContainText('₱5,500 more')
+  await page.getByRole('button', { name: 'Undo' }).press('Enter')
+  await expect(page.getByRole('slider', { name: /Basic pay/ })).toBeFocused()
+  await days.focus()
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft')
   await page.getByRole('button', { name: 'Use these terms in the offer' }).click()
   await expect(field(page, 'New offer', 'Onsite days each month')).toHaveValue('17')
   await expect(verdict(page)).toContainText('and pays')
@@ -100,7 +219,7 @@ test('only suggests terms that would really match', async ({ page }) => {
   await expect(terms).toContainText('Fewer onsite days would not be enough')
 
   await field(page, 'Current job', 'Basic pay each month').fill('5000000')
-  await expect(terms).toContainText('No basic pay up to ₱5 million would match')
+  await expect(terms).toContainText('No pay up to ₱5,000,000 would match')
 
   await field(page, 'Current job', 'Basic pay each month').fill('20249')
   await field(page, 'New offer', 'Basic pay each month').fill('20250')
@@ -181,17 +300,31 @@ test('keeps pay in the browser', async ({ page, context }) => {
   await expect(field(page, 'New offer', 'Basic pay each month')).toHaveValue('60,000')
 })
 
-test('fits narrow screens and large text', async ({ page }) => {
-  const overflow = () =>
-    page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  await page.setViewportSize({ width: 320, height: 640 })
-  await field(page, 'New offer', 'Basic pay each month').fill('5000000')
-  await field(page, 'New offer', 'Other bonuses each year').fill('10000000')
-  expect(await overflow()).toBeLessThanOrEqual(0)
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
-  expect(await overflow()).toBeLessThanOrEqual(0)
-})
+for (const address of ['/', '/?lang=fil'])
+  test(`fits narrow screens and large text at ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.locator('#b-salary').fill('5000000')
+    await page.locator('#b-bonus').fill('10000000')
+    await page.locator('.more summary').click()
+    await page.locator('.own .button').click()
+    await page.keyboard.type('W'.repeat(40))
+    expect(await overflow()).toBeLessThanOrEqual(0)
+    // The smallest screen with the largest text. Amounts must grow too.
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+    expect(await overflow()).toBeLessThanOrEqual(0)
+    const amount = page.locator('.figures tbody td').first()
+    expect(await amount.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThan(
+      31
+    )
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+    expect(await overflow()).toBeLessThanOrEqual(0)
+  })
 
 test('prints both offers without the controls', async ({ page, browserName }) => {
   await page.emulateMedia({ media: 'print' })
@@ -221,7 +354,7 @@ test('minimum-wage pay is not taxed until the pay goes up', async ({ page }) => 
   await slider.press('ArrowRight')
   await expect(slider).toHaveAttribute('aria-valuetext', /^₱23,000,/)
   await slider.press('ArrowLeft')
-  await expect(slider).toHaveAttribute('aria-valuetext', /^₱22,965,/)
+  await expect(slider).toHaveAttribute('aria-valuetext', /^₱22,964\.58,/)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
 
   await page.getByRole('button', { name: /^Try ₱/ }).click()
@@ -230,6 +363,33 @@ test('minimum-wage pay is not taxed until the pay goes up', async ({ page }) => 
   await expect(kind).toHaveValue('private')
   await expect(tax).not.toHaveText('₱0.00')
 
+  // What the sliders showed is what the offer becomes, even with an old hidden allowance.
+  await page.getByText('More pay and benefits').click()
+  await field(page, 'New offer', 'Allowances each month').fill('7000')
+  await field(page, 'New offer', 'Basic pay each month').fill('22,964.58')
   await kind.selectOption('Minimum wage')
-  await expect(page.getByRole('button', { name: /Above ₱30,000, choose Private/ })).toBeVisible()
+  await slider.press('End')
+  const shown = (await page.locator('.tried').textContent())?.match(/₱[\d,]+/)?.[0] ?? 'nothing'
+  await page.getByRole('button', { name: 'Use these terms in the offer' }).click()
+  await expect(page.getByRole('row', { name: /^Left each month/ })).toContainText(shown)
+  await field(page, 'New offer', 'Basic pay each month').fill('60000')
+
+  await kind.selectOption('Minimum wage')
+  await expect(
+    page.getByRole('button', { name: /up to ₱30,000. If you earn more, choose Private/ })
+  ).toBeVisible()
+})
+
+test('the picture follows where the new job is', async ({ page }) => {
+  await page.goto('/')
+  const scene = page.locator('.scene')
+  const places = page.getByRole('radiogroup', { name: /New offer/ })
+  await expect(scene).toHaveAttribute('data-place', 'onsite')
+  await expect(scene).toContainText('TIRING')
+  for (const place of ['Remote', 'Hybrid', 'Onsite']) {
+    await places.getByRole('radio', { name: place }).check()
+    await expect(scene).toHaveAttribute('data-place', place.toLowerCase())
+  }
+  // It is decoration: the headline already says the answer.
+  await expect(scene).toHaveAttribute('aria-hidden', 'true')
 })

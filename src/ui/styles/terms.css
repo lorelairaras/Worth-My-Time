@@ -1,0 +1,112 @@
+.terms {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 40px 80px;
+  padding: var(--section) var(--gutter);
+  background: var(--wash);
+}
+.terms-words > p {
+  max-width: 48ch;
+  margin-top: 16px;
+}
+.asks {
+  margin-top: 28px;
+  border-top: 2px solid var(--ink);
+}
+.asks > div {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.asks dt {
+  font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
+  font-family: var(--display);
+  font-weight: 780;
+  line-height: 1.2;
+}
+.try {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+.slider {
+  display: block;
+}
+.slider span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.slider b {
+  font-size: var(--text-large);
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+/* The slider sits right under the bars it moves along, with its label below. */
+.days .slider {
+  display: flex;
+  flex-direction: column-reverse;
+  margin-top: 4px;
+}
+.chart figcaption {
+  margin-bottom: 36px;
+  color: var(--soft);
+}
+.plot {
+  position: relative;
+  height: 190px;
+}
+.slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3.4%;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  border: 1.5px solid var(--job-b);
+  border-radius: 6px 6px 0 0;
+}
+.bar-keeps {
+  background: var(--job-b);
+}
+.bar-selected {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+}
+.reference {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px solid var(--job-a);
+  pointer-events: none;
+}
+.reference span {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--wash);
+  color: var(--job-a);
+  font-weight: 660;
+}
+.tried {
+  max-width: 62ch;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 60em) {
+  .terms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .bar-keeps {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,66 @@
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  :root {
+    font-size: 9pt;
+    line-height: 1.25;
+  }
+  .skip,
+  .settings,
+  .entry,
+  .terms,
+  .scene,
+  .figures,
+  .months,
+  .answer .actions,
+  .short-names,
+  .peek,
+  .sr,
+  dialog {
+    display: none !important;
+  }
+  .top,
+  .answer-inner,
+  .breakdown,
+  footer {
+    padding: 8px 0;
+  }
+  .split {
+    display: block;
+  }
+  .answer,
+  .answer *,
+  footer {
+    background: none;
+    color: var(--ink) !important;
+  }
+  .answer {
+    container-type: normal;
+  }
+  .answer-inner {
+    display: block;
+    position: static;
+  }
+  .verdict {
+    font-size: 15pt;
+  }
+  .print-only {
+    display: block;
+  }
+  .ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 28px;
+    margin-top: 8px;
+  }
+  .ledger > div {
+    gap: 14px;
+  }
+  .ledger th,
+  .ledger td {
+    padding: 3px 0 3px 8px;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}

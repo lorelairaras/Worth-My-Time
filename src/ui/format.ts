@@ -13,6 +13,5 @@ export function peso(centavos: Centavos, places: 0 | 2 = 0) {
   return `${centavos < 0 && !isZero ? '−' : ''}₱${text}`
 }
 
-export const hours = (minutes: number) => `${count(minutes / 60, 1)} h`
-export const plural = (n: number, one: string, many = `${one}s`) =>
-  `${count(n)} ${n === 1 ? one : many}`
+/** Pesos as typed, such as 45000 or 850.5. */
+export const pesos = (amount: number) => peso(Math.round(amount * 100), amount % 1 ? 2 : 0)

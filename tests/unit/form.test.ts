@@ -36,13 +36,13 @@ describe('reading the form', () => {
     expect(fieldsWrong({ hours: '23' })).toEqual(['minutes'])
   })
   it('needs fewer onsite days than workdays for hybrid', () => {
-    expect(fieldsWrong({ mode: 'hybrid', office: '22' })).toEqual(['office'])
-    expect(fieldsWrong({ mode: 'hybrid', office: '21' })).toEqual([])
+    expect(fieldsWrong({ mode: 'hybrid', onsiteDays: '22' })).toEqual(['onsiteDays'])
+    expect(fieldsWrong({ mode: 'hybrid', onsiteDays: '21' })).toEqual([])
   })
   it('ignores travel fields that remote work hides', () => {
-    const { offer, problems } = read({ mode: 'remote', minutes: 'x', fare: '', office: '99' })
+    const { offer, problems } = read({ mode: 'remote', minutes: 'x', fare: '', onsiteDays: '99' })
     expect(problems).toEqual([])
-    expect([offer.minutes, offer.fare, offer.office]).toEqual([0, 0, 0])
+    expect([offer.minutes, offer.fare, offer.onsiteDays]).toEqual([0, 0, 0])
   })
   it('adds separators only to complete values', () => {
     expect([tidy('60000'), tidy('60000.5'), tidy('6o')]).toEqual(['60,000', '60,000.5', '6o'])
@@ -85,7 +85,7 @@ describe('wording', () => {
     expect(summary(lossA, lossB, true)).not.toContain('each hour')
   })
   it('does not report a rounding-size time difference', () => {
-    const oneDay = { ...onsite, mode: 'hybrid', office: 1 } as const
+    const oneDay = { ...onsite, mode: 'hybrid', onsiteDays: 1 } as const
     const near = summary(
       estimate({ ...oneDay, minutes: 1 }),
       estimate({ ...oneDay, minutes: 2 }),

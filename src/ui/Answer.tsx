@@ -1,80 +1,83 @@
 import type { MouseEventHandler } from 'react'
 import type { Estimate, Offer } from '../engine/estimate'
-import { sideName, sides, type Side } from '../form/fields'
-import { hours, peso } from './format'
+import { sides, type Kind, type Side } from '../form/fields'
+import { useText } from '../text'
+import { Button } from './components/Button'
+import { CompareTable } from './components/CompareTable'
+import { peso } from './format'
 import { MonthBlocks } from './MonthBlocks'
-import { losesMoney, monthlyCash } from './words'
+import { hours, losesMoney, monthlyCash } from './words'
 
 interface Props {
-  a: Estimate
-  b: Estimate
+  jobs: Record<Side, Estimate>
   offers: Record<Side, Offer>
+  kinds: Record<Side, Kind>
   onShare: MouseEventHandler<HTMLButtonElement>
 }
 
-export function Answer({ a, b, offers, onShare }: Props) {
-  const jobs = { a, b }
+export function Answer({ jobs, offers, kinds, onShare }: Props) {
+  const t = useText()
   const widest = Math.max(20, ...sides.map((s) => offers[s].days))
+  const assumptions = [...new Set(sides.map((s) => t.kind.assumes[kinds[s]]))].filter(Boolean)
   return (
     <>
-      <table className="figures">
-        <thead>
-          <tr>
-            <td />
-            {sides.map((s) => (
-              <th scope="col" key={s}>
-                {sideName[s]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Left each month after costs</th>
-            {sides.map((s) => (
-              <td key={s}>{peso(monthlyCash(jobs[s]))}</td>
-            ))}
-          </tr>
-          <tr>
-            <th scope="row">Earned per hour, with travel</th>
-            {sides.map((s) => (
-              <td key={s}>{losesMoney(jobs[s]) ? 'At a loss' : peso(jobs[s].hourly, 2)}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+      <CompareTable
+        className="figures"
+        name={t.answer.figures}
+        rows={[
+          { label: t.answer.month, value: (s) => peso(monthlyCash(jobs[s])) },
+          {
+            label: t.answer.hour,
+            value: (s) => (losesMoney(jobs[s]) ? t.answer.atALoss : peso(jobs[s].hourly, 2)),
+          },
+        ]}
+      />
+      <p className="basis">{t.answer.note}</p>
+      <div className="actions">
+        <Button look="light" onClick={onShare}>
+          {t.answer.share}
+        </Button>
+        <Button look="light" onClick={() => window.print()}>
+          {t.answer.print}
+        </Button>
+      </div>
       <div className="months">
         <h3>
-          One month, one block per hour <span className="key">Travel</span>
+          {t.answer.blocks} <span className="key">{t.answer.travel}</span>
         </h3>
         {sides.map((s) => (
           <figure key={s}>
             <figcaption>
-              <b>{sideName[s]}</b>
+              <b>{t.sides[s]}</b>
               <span>
-                {hours(jobs[s].workTime)} work
-                {jobs[s].commuteTime > 0 && ` and ${hours(jobs[s].commuteTime)} travel`}
+                {t.answer.time(
+                  hours(jobs[s].workTime, t),
+                  jobs[s].travelTime > 0 ? hours(jobs[s].travelTime, t) : null
+                )}
               </span>
             </figcaption>
             <MonthBlocks
               side={s}
               days={offers[s].days}
               workHours={offers[s].hours}
-              officeDays={jobs[s].officeDays}
+              onsiteDays={jobs[s].onsiteDays}
               travelHours={offers[s].minutes / 60}
               widest={widest}
             />
           </figure>
         ))}
       </div>
-      <p className="note">The hourly figure includes your 13th month and bonuses, after tax.</p>
-      <div className="actions">
-        <button type="button" onClick={onShare}>
-          Share a summary
-        </button>
-        <button type="button" onClick={() => window.print()}>
-          Print or save as PDF
-        </button>
+      <div className="notes">
+        {sides.some((s) => offers[s].leave) && <p>{t.answer.leave}</p>}
+        {sides.map(
+          (s) =>
+            jobs[s].signing > 0 && (
+              <p key={s}>{t.answer.signing(t.sides[s], peso(jobs[s].signing))}</p>
+            )
+        )}
+        {assumptions.map((text) => (
+          <p key={text}>{text}</p>
+        ))}
       </div>
     </>
   )

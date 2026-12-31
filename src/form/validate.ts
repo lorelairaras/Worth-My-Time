@@ -1,14 +1,38 @@
 import type { Mode, Offer } from '../engine/estimate'
-import { minimumWageLimit } from '../engine/rules'
+import { minimumWageLimit, payRange } from '../engine/rules'
+import { en, type Text } from '../text'
 import { count } from '../ui/format'
-import { fieldNames, fieldOf, type FieldName, type Kind, type Side } from './fields'
+import {
+  fieldNames,
+  fieldOf,
+  ownFits,
+  ownLimit,
+  payField,
+  workOf,
+  type FieldName,
+  type Kind,
+  type OwnType,
+  type Side,
+} from './fields'
 
+/** One job as typed. Numbers stay as text until they are checked. */
 export type OfferForm = Record<FieldName, string> & { mode: Mode; kind: Kind }
-export type Form = Record<Side, OfferForm>
 
+/** A benefit or cost the user added, with an amount for each job. */
+export interface OwnItem {
+  id: number
+  name: string
+  type: OwnType
+  a: string
+  b: string
+}
+export type Form = Record<Side, OfferForm> & { own: OwnItem[] }
+
+export const ownField = (id: number) => `own-${id}` as const
 export interface Problem {
   side: Side
-  field: FieldName
+  field: FieldName | ReturnType<typeof ownField>
+  label: string
   message: string
 }
 
@@ -16,49 +40,96 @@ const amount = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/
 export const toNumber = (text: string) =>
   amount.test(text.trim()) ? Number(text.trim().replaceAll(',', '')) : NaN
 
-/** Travel fields only count when there is travel, so their old text cannot cause errors. */
-export function isUsed(field: FieldName, mode: Mode) {
-  if (field === 'office') return mode === 'hybrid'
+/** Hidden fields do not count, so their old text cannot cause errors. */
+export function isUsed(field: FieldName, { kind, mode }: Pick<OfferForm, 'kind' | 'mode'>) {
+  const only = fieldOf(field).kinds
+  if (only && !only.includes(kind)) return false
+  if (field === 'onsiteDays') return mode === 'hybrid'
   if (field === 'minutes' || field === 'fare' || field === 'meals') return mode !== 'remote'
   return true
 }
 
-function check(field: FieldName, text: string, minimumWage: boolean): string | null {
-  const { min, max: usual, rule } = fieldOf(field)
-  const max = minimumWage && field === 'salary' ? minimumWageLimit : usual
-  const money = rule === 'money' ? '₱' : ''
-  const range = `from ${money}${count(min)} to ${money}${count(max)}`
-  const thing = rule === 'money' ? 'an amount' : 'a number'
-  if (!text.trim()) return `Enter ${thing} ${range}.${min === 0 ? ' Use 0 if there is none.' : ''}`
+interface Limits {
+  min: number
+  max: number
+  rule: 'money' | 'whole' | 'quarter'
+}
+
+/** Says what is wrong with a typed number, or null when it is fine. */
+function checkNumber(text: string, { min, max, rule }: Limits, t: Text): string | null {
+  const money = rule === 'money'
+  const show = (n: number) => `${money ? '₱' : ''}${count(n)}`
+  const say = t.problems
+  const range = say.enter(money, show(min), show(max))
+  if (!text.trim()) return min === 0 ? `${range} ${say.useZero}` : range
   const value = toNumber(text)
-  if (Number.isNaN(value)) {
-    if (/^[\d,.]+$/.test(text.trim()))
-      return 'Check the commas, and use at most two decimal places.'
-    return `Use numbers only, ${range}.`
-  }
-  if (value > max && max !== usual)
-    return `Above ₱${count(max)}, choose Private as the kind of work.`
-  if (value < min || value > max) return `Enter ${thing} ${range}.`
-  if (rule === 'whole' && !Number.isInteger(value)) return 'Use a whole number.'
-  if (rule === 'quarter' && !Number.isInteger(value * 4)) return 'Use steps of 0.25, such as 7.5.'
+  if (Number.isNaN(value))
+    return /^[\d,.]+$/.test(text.trim()) ? say.commas : say.numbersOnly(show(min), show(max))
+  if (value < min || value > max) return range
+  if (rule === 'whole' && !Number.isInteger(value)) return say.whole
+  if (rule === 'quarter' && !Number.isInteger(value * 4)) return say.quarter
   return null
 }
 
-export function readOffer(side: Side, form: OfferForm): { offer: Offer; problems: Problem[] } {
+function checkField(field: FieldName, form: OfferForm, t: Text): string | null {
+  const text = form[field]
+  if (field !== 'salary') return checkNumber(text, fieldOf(field), t)
+  const limits = { ...payRange[workOf[form.kind]], rule: 'money' as const }
+  if (form.kind !== 'minimum') return checkNumber(text, limits, t)
+  if (toNumber(text) > minimumWageLimit)
+    return t.problems.aboveMinimumWage(`₱${count(minimumWageLimit)}`)
+  return checkNumber(text, { ...limits, max: minimumWageLimit }, t)
+}
+
+/** Turns one job as typed into numbers, with a list of what needs fixing. */
+export function readOffer(
+  side: Side,
+  form: OfferForm,
+  own: OwnItem[] = [],
+  t: Text = en
+): { offer: Offer; problems: Problem[] } {
   const problems: Problem[] = []
-  const add = (field: FieldName, message: string) => problems.push({ side, field, message })
-  const offer = { mode: form.mode, minimumWage: form.kind === 'minimum' } as Offer
+  const add = (field: FieldName, message: string) =>
+    problems.push({ side, field, label: t.fields[field].label, message })
+
+  const values = {} as Record<FieldName, number>
   for (const field of fieldNames) {
-    const used = isUsed(field, form.mode)
-    const message = used ? check(field, form[field], form.kind === 'minimum') : null
+    const used = isUsed(field, form)
+    const message = used ? checkField(field, form, t) : null
     if (message) add(field, message)
-    offer[field] = used ? toNumber(form[field]) : 0
+    values[field] = used ? toNumber(form[field]) : 0
   }
-  const bad = (field: FieldName) => problems.some((p) => p.field === field)
-  if (form.mode === 'hybrid' && !bad('office') && !bad('days') && offer.office >= offer.days)
-    add('office', `Use fewer than ${offer.days} onsite days, or choose Onsite.`)
-  if (form.mode !== 'remote' && !bad('minutes') && offer.minutes + offer.hours * 60 > 1_440)
-    add('minutes', 'Work and travel add up to more than 24 hours.')
+
+  const totals: Record<OwnType, number> = { taxed: 0, taxFree: 0, bonus: 0, perk: 0, cost: 0 }
+  own.forEach((item, i) => {
+    if (!ownFits(item.type, form.kind)) return
+    const message = checkNumber(item[side], { min: 0, max: ownLimit.amount, rule: 'money' }, t)
+    const label = item.name.trim() || t.own.unnamed(i + 1)
+    if (message) problems.push({ side, field: ownField(item.id), label, message })
+    totals[item.type] += toNumber(item[side])
+  })
+
+  const offer: Offer = {
+    ...values,
+    salary: values[payField(form.kind)],
+    allowance: values.allowance + totals.taxed,
+    bonus: values.bonus + totals.bonus,
+    other: values.other + totals.cost,
+    taxFree: totals.taxFree,
+    perks: totals.perk,
+    mode: form.mode,
+    work: workOf[form.kind],
+    minimumWage: form.kind === 'minimum',
+  }
+
+  // These compare two answers, so they wait until each one is fine by itself.
+  const fine = (...names: FieldName[]) => !problems.some((p) => names.some((n) => n === p.field))
+  if (form.mode === 'hybrid' && fine('onsiteDays', 'days') && offer.onsiteDays >= offer.days)
+    add('onsiteDays', t.problems.fewerOnsite(offer.days))
+  if (form.mode !== 'remote' && fine('minutes') && offer.minutes + offer.hours * 60 > 1_440)
+    add('minutes', t.problems.over24)
+  if (fine('night', 'hours') && values.night > offer.hours) add('night', t.problems.nightOver)
+  if (fine('leave', 'days') && values.leave >= 12 * offer.days) add('leave', t.problems.leaveOver)
   return { offer, problems }
 }
 

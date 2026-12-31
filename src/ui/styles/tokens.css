@@ -1,0 +1,89 @@
+/*
+ * Every colour and shared size. Components use these names and never a raw colour.
+ * Text pairs keep a contrast of 7:1 and control edges 3:1 in both themes (WCAG 1.4.6, 1.4.11).
+ * tests/unit/contrast.test.ts fails if a change breaks that.
+ */
+:root {
+  color-scheme: light;
+
+  --paper: #ffffff;
+  --wash: #f0faf3;
+  --ink: #12322a;
+  --soft: #33504a;
+  --rule: #cde3d6;
+  --edge: #5d8574;
+
+  /* The two jobs. Each keeps its colour in the form, the answer and the charts. */
+  --job-a: #63308c;
+  --job-a-tint: #f3eafb;
+  --job-b: #0b5a40;
+  --job-b-tint: #e3f6ea;
+  --travel: #ffc62e;
+
+  --action: #0b5a40;
+  --action-strong: #07412d;
+  --on-action: #ffffff;
+  --off: #dfeae3;
+  --on-off: #4a6156;
+  --wrong: #931826;
+
+  /* The answer panel stays dark in both themes. */
+  --bar: #ffc62e;
+  --on-bar: #12322a;
+  --night: #084a34;
+  --night-rule: #3f8a6d;
+  --on-night: #ffffff;
+  --night-soft: #dcf5e6;
+  --night-a: #ecd8ff;
+  --night-b: #b4f5cd;
+
+  --display: 'Baloo 2 Variable', 'Archivo Variable', Arial, sans-serif;
+  --radius: 12px;
+  --target: 44px;
+  --thumb: 26px;
+  --gutter: max(clamp(20px, 3.4vw, 48px), calc((100vw - 1360px) / 2));
+  --section: clamp(44px, 6vw, 80px);
+
+  --text-small: 0.9rem;
+  --text-large: 1.125rem;
+  --text-title: clamp(1.65rem, 1.35rem + 1.1vw, 2.25rem);
+  --text-display: clamp(2.1rem, 1.4rem + 2.7vw, 3.5rem);
+  --text-verdict: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem);
+}
+
+/* Screen only, so a printed page is always dark text on white. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --paper: #0f1714;
+    --wash: #17211d;
+    --ink: #eef5f1;
+    --soft: #bccbc4;
+    --rule: #2f3d37;
+    --edge: #7f968c;
+
+    --job-a: #d3b8f5;
+    --job-a-tint: #211c2b;
+    --job-b: #8fe0b2;
+    --job-b-tint: #15271f;
+
+    --action: #ffcf4d;
+    --action-strong: #ffe08a;
+    --on-action: #12322a;
+    --off: #2a3732;
+    --on-off: #a9bab2;
+    --wrong: #ffb3b8;
+
+    --bar: #17211d;
+    --on-bar: #ffd966;
+    --night: #10271f;
+    --night-rule: #3b5a4e;
+  }
+}
+/* Before the script sets a theme, so a dark device does not flash white. */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #0f1714;
+  }
+}

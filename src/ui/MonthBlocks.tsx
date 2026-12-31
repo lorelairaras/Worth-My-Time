@@ -1,11 +1,12 @@
 import type { Side } from '../form/fields'
-import { plural } from './format'
+import { useText } from '../text'
+import { count } from './format'
 
 interface Props {
   side: Side
   days: number
   workHours: number
-  officeDays: number
+  onsiteDays: number
   travelHours: number
   /** Columns to leave room for, the same for both jobs so their blocks match in size. */
   widest: number
@@ -23,7 +24,8 @@ const blocks = (total: number) =>
 
 /** A column for each workday and a block for each hour, with travel stacked on work. */
 export function MonthBlocks(p: Props) {
-  const travels = p.officeDays > 0 ? p.travelHours : 0
+  const t = useText()
+  const travels = p.onsiteDays > 0 ? p.travelHours : 0
   const height = (p.workHours + travels) * hour + (travels ? seam : 0)
   const work = blocks(p.workHours)
   const travel = blocks(travels)
@@ -35,6 +37,7 @@ export function MonthBlocks(p: Props) {
       y={height - (from + size) * hour + space / 2 - (className === 'travel' ? seam : 0)}
       width={column - space}
       height={Math.max(0.5, size * hour - space)}
+      rx={2.5}
     />
   )
   return (
@@ -42,17 +45,17 @@ export function MonthBlocks(p: Props) {
       className="blocks"
       viewBox={`0 0 ${p.widest * column - space} ${height}`}
       role="img"
-      aria-label={
-        `${plural(p.days, 'workday')} of ${plural(p.workHours, 'hour')}` +
-        (travels
-          ? `, with ${plural(p.travelHours, 'hour')} of travel on ${plural(p.officeDays, 'day')}`
-          : ', with no travel')
-      }
+      aria-label={t.answer.blocksLabel(
+        t.workdays(p.days, count(p.days)),
+        t.hours(count(p.workHours)),
+        travels ? t.hours(count(p.travelHours)) : null,
+        t.onsiteDays(p.onsiteDays, count(p.onsiteDays))
+      )}
     >
       {Array.from({ length: p.days }, (_, day) => (
         <g key={day}>
           {work.map((size, i) => block(day, i, size, `work-${p.side}`))}
-          {day < p.officeDays &&
+          {day < p.onsiteDays &&
             travel.map((size, i) => block(day, p.workHours + i, size, 'travel'))}
         </g>
       ))}

@@ -1,128 +1,117 @@
 import type { Estimate } from '../engine/estimate'
-import { fieldNames, fieldOf, kinds, modes, sideName, sides, type Side } from '../form/fields'
-import { isUsed, type Form } from '../form/validate'
-import { hours, peso, plural } from './format'
-import { losesMoney } from './words'
+import {
+  fieldNames,
+  fieldOf,
+  moreFields,
+  ownFits,
+  sides,
+  type FieldName,
+  type Side,
+} from '../form/fields'
+import { isUsed, ownField, toNumber, type Form } from '../form/validate'
+import { useText, type Text } from '../text'
+import { CompareTable, type CompareRow } from './components/CompareTable'
+import { peso } from './format'
+import { hours, losesMoney } from './words'
 
-type Line = [label: string, value: (job: Estimate) => string, total?: 'total']
-const money =
-  (pick: (job: Estimate) => number) =>
-  (job: Estimate): string =>
-    peso(pick(job), 2)
+type RowName = keyof Text['breakdown']['rows']
+interface Line {
+  name: RowName
+  value: (job: Estimate) => number
+  total?: boolean
+  /** Left out when it is zero for both jobs. */
+  optional?: boolean
+}
 
-const groups: [string, Line[]][] = [
-  [
-    'A regular month',
-    [
-      ['Basic pay', money((j) => j.basic)],
-      ['SSS', money((j) => -j.sss)],
-      ['PhilHealth', money((j) => -j.philHealth)],
-      ['Pag-IBIG', money((j) => -j.pagIbig)],
-      ['Income tax', money((j) => -j.regularTaxYear / 12)],
-      ['Take-home pay', money((j) => j.regularNetYear / 12), 'total'],
-      ['Fare or fuel', money((j) => -j.fareMonth)],
-      ['Extra food', money((j) => -j.mealsMonth)],
-      ['Other work costs', money((j) => -j.otherMonth)],
-      ['Left after costs', money((j) => j.regularCashYear / 12), 'total'],
-    ],
-  ],
-  [
-    'The whole year',
-    [
-      ['Twelve regular months', money((j) => j.regularCashYear)],
-      ['13th month pay', money((j) => j.thirteenth)],
-      ['Other bonuses', money((j) => j.otherBonus)],
-      ['Extra tax on bonuses above ₱90,000', money((j) => -j.bonusTax)],
-      ['Left for the year', money((j) => j.cashYear), 'total'],
-      ['HMO value, not cash', money((j) => j.hmo)],
-    ],
-  ],
-  [
-    'Time each month',
-    [
-      ['Work', (j) => hours(j.workTime)],
-      ['Travel', (j) => hours(j.commuteTime)],
-      ['Total', (j) => hours(j.totalTime), 'total'],
-      ['Earned per hour', (j) => (losesMoney(j) ? 'At a loss' : peso(j.hourly, 2)), 'total'],
-    ],
-  ],
+// Money taken away is negative. All values here are centavos.
+const month: Line[] = [
+  { name: 'basic', value: (j) => j.basic },
+  { name: 'nightPay', value: (j) => j.nightPay, optional: true },
+  { name: 'allowances', value: (j) => j.allowances, optional: true },
+  { name: 'sss', value: (j) => -j.sss, optional: true },
+  { name: 'gsis', value: (j) => -j.gsis, optional: true },
+  { name: 'philHealth', value: (j) => -j.philHealth },
+  { name: 'pagIbig', value: (j) => -j.pagIbig },
+  { name: 'tax', value: (j) => -j.regularTaxYear / 12 },
+  { name: 'takeHome', value: (j) => j.regularNetYear / 12, total: true },
+  { name: 'fare', value: (j) => -j.fareMonth },
+  { name: 'meals', value: (j) => -j.mealsMonth },
+  { name: 'other', value: (j) => -j.otherMonth },
+  { name: 'taxFree', value: (j) => j.taxFreeMonth, optional: true },
+  { name: 'left', value: (j) => j.regularCashYear / 12, total: true },
+]
+const year: Line[] = [
+  { name: 'twelve', value: (j) => j.regularCashYear },
+  { name: 'thirteenth', value: (j) => j.thirteenth },
+  { name: 'governmentBonus', value: (j) => j.governmentBonus, optional: true },
+  { name: 'bonuses', value: (j) => j.otherBonus },
+  { name: 'bonusTax', value: (j) => -j.bonusTax },
+  { name: 'leftYear', value: (j) => j.cashYear, total: true },
+  { name: 'hmo', value: (j) => j.hmo },
+  { name: 'perks', value: (j) => j.perks, optional: true },
+  { name: 'signing', value: (j) => j.signing, optional: true },
 ]
 
-export function Breakdown({ a, b, form }: Record<Side, Estimate> & { form: Form }) {
-  const jobs = { a, b }
+export function Breakdown({ jobs, form }: { jobs: Record<Side, Estimate>; form: Form }) {
+  const t = useText()
+  const say = t.breakdown
+  const money = (lines: Line[]): CompareRow[] =>
+    lines
+      .filter(({ optional, value }) => !optional || sides.some((s) => value(jobs[s]) !== 0))
+      .map(({ name, value, total }) => ({
+        label: say.rows[name],
+        value: (s) => peso(value(jobs[s]), 2),
+        total,
+      }))
+  const time: CompareRow[] = [
+    { label: say.rows.work, value: (s) => hours(jobs[s].workTime, t) },
+    { label: say.rows.travel, value: (s) => hours(jobs[s].travelTime, t) },
+    { label: say.rows.total, value: (s) => hours(jobs[s].totalTime, t), total: true },
+    {
+      label: say.rows.hourly,
+      value: (s) => (losesMoney(jobs[s]) ? t.answer.atALoss : peso(jobs[s].hourly, 2)),
+      total: true,
+    },
+  ]
+
+  const typed = (name: FieldName, side: Side) => {
+    if (!isUsed(name, form[side])) return say.notUsed
+    const { rule, unit } = fieldOf(name)
+    const text = form[side][name]
+    return rule === 'money' ? `₱${text}` : unit ? `${text} ${t.units[unit]}` : text
+  }
+  const isMore = (name: FieldName) => (moreFields as readonly string[]).includes(name)
+  const entered: CompareRow[] = [
+    { label: t.kind.label, value: (s) => t.kind.names[form[s].kind] },
+    { label: t.mode.label, value: (s) => t.mode.names[form[s].mode] },
+    ...fieldNames
+      .filter((name) =>
+        sides.some((s) => isUsed(name, form[s]) && !(isMore(name) && toNumber(form[s][name]) === 0))
+      )
+      .map((name) => ({
+        label: t.fields[name].label,
+        value: (s: Side) => typed(name, s),
+      })),
+    ...form.own.map((item, i) => ({
+      id: ownField(item.id),
+      label: `${item.name.trim() || t.own.unnamed(i + 1)} (${t.own.types[item.type]})`,
+      value: (s: Side) => (ownFits(item.type, form[s].kind) ? `₱${item[s]}` : say.notUsed),
+    })),
+  ]
+
   return (
     <section className="breakdown" aria-labelledby="breakdown-title">
-      <h2 id="breakdown-title">Every number behind it</h2>
-      <table>
-        <thead>
-          <tr>
-            <td />
-            {sides.map((s) => (
-              <th scope="col" className={`side-${s}`} key={s}>
-                {sideName[s]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="print-only">
-          <tr>
-            <th className="group" colSpan={3} scope="rowgroup">
-              What was entered
-            </th>
-          </tr>
-          <tr>
-            <th scope="row">Kind of work</th>
-            {sides.map((s) => (
-              <td key={s}>{kinds[form[s].kind]}</td>
-            ))}
-          </tr>
-          <tr>
-            <th scope="row">Onsite days each month</th>
-            {sides.map((s) => (
-              <td key={s}>{plural(jobs[s].officeDays, 'day')}</td>
-            ))}
-          </tr>
-          <tr>
-            <th scope="row">Where you work</th>
-            {sides.map((s) => (
-              <td key={s}>{modes[form[s].mode]}</td>
-            ))}
-          </tr>
-          {fieldNames.map((name) => {
-            if (name === 'office') return null
-            const { label, rule, unit } = fieldOf(name)
-            return (
-              <tr key={name}>
-                <th scope="row">{label}</th>
-                {sides.map((s) => (
-                  <td key={s}>
-                    {isUsed(name, form[s].mode)
-                      ? `${rule === 'money' ? '₱' : ''}${form[s][name]}${unit ? ` ${unit}` : ''}`
-                      : 'Not used'}
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
-        </tbody>
-        {groups.map(([title, lines]) => (
-          <tbody key={title}>
-            <tr>
-              <th className="group" colSpan={3} scope="rowgroup">
-                {title}
-              </th>
-            </tr>
-            {lines.map(([label, value, total]) => (
-              <tr key={label} className={total}>
-                <th scope="row">{label}</th>
-                {sides.map((s) => (
-                  <td key={s}>{value(jobs[s])}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        ))}
-      </table>
+      <h2 id="breakdown-title">{say.title}</h2>
+      <div className="ledger">
+        <div>
+          <CompareTable className="ledger-table print-only" title={say.entered} rows={entered} />
+          <CompareTable className="ledger-table" title={say.month} rows={money(month)} />
+        </div>
+        <div>
+          <CompareTable className="ledger-table" title={say.year} rows={money(year)} />
+          <CompareTable className="ledger-table" title={say.time} rows={time} />
+        </div>
+      </div>
     </section>
   )
 }

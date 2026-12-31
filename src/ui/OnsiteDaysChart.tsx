@@ -1,15 +1,17 @@
-import type { OfficeDayPoint } from '../engine/solve'
-import { peso, plural } from './format'
+import type { OnsiteDayPoint } from '../engine/solve'
+import { useText } from '../text'
+import { count, peso } from './format'
 
 interface Props {
-  points: OfficeDayPoint[]
+  points: OnsiteDayPoint[]
   reference: number
   selected: number
   onSelect: (days: number) => void
 }
 
 /** Hourly pay for each number of onsite days. Bars line up with the slider below. */
-export function OfficeDaysChart({ points, reference, selected, onSelect }: Props) {
+export function OnsiteDaysChart({ points, reference, selected, onSelect }: Props) {
+  const t = useText()
   const values = [...points.map((p) => p.hourly), reference, 0]
   const top = Math.max(...values)
   const bottom = Math.min(...values)
@@ -17,17 +19,22 @@ export function OfficeDaysChart({ points, reference, selected, onSelect }: Props
   const zero = share(-bottom)
   const first = points[0]?.hourly ?? 0
   const last = points.at(-1)?.hourly ?? 0
-  const trend = last < first ? 'falls' : last > first ? 'rises' : 'stays the same,'
+  const trend = last < first ? 'falls' : last > first ? 'rises' : 'same'
   const passing = points.filter((p) => p.keepsUp).length
   return (
     <figure className="chart">
-      <figcaption>
-        Earned per hour by onsite days. Solid bars match or beat your current job.
-      </figcaption>
+      <figcaption>{t.terms.chart}</figcaption>
       <div
         className="plot"
         role="img"
-        aria-label={`Hourly pay ${trend} from ${peso(first, 2)} with no onsite days to ${peso(last, 2)} with every day onsite. ${plural(passing, 'choice')} of ${points.length} match or beat ${peso(reference, 2)}.`}
+        aria-label={t.terms.chartLabel(
+          trend,
+          peso(first, 2),
+          peso(last, 2),
+          passing,
+          points.length,
+          peso(reference, 2)
+        )}
       >
         {points.map(({ days, hourly, keepsUp }) => (
           <div
@@ -36,7 +43,7 @@ export function OfficeDaysChart({ points, reference, selected, onSelect }: Props
             style={{
               left: `calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${days / (points.length - 1)})`,
             }}
-            title={`${plural(days, 'onsite day')}: ${peso(hourly, 2)} per hour`}
+            title={t.terms.sliderValue(t.onsiteDays(days, count(days)), peso(hourly, 2))}
             onClick={() => onSelect(days)}
           >
             <div
@@ -49,7 +56,7 @@ export function OfficeDaysChart({ points, reference, selected, onSelect }: Props
           </div>
         ))}
         <div className="reference" style={{ bottom: `${zero + share(reference)}%` }}>
-          <span>Current job {peso(reference, 2)}</span>
+          <span>{t.terms.current(peso(reference, 2))}</span>
         </div>
       </div>
     </figure>

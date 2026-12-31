@@ -17,10 +17,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "brand": "node brand/make-pdf.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "6.0.2",
+    "@fontsource-variable/baloo-2": "6.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

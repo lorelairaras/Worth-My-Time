@@ -1,0 +1,154 @@
+/* The panel is measured by its own width, so big numbers and big text still fit. */
+.answer {
+  container-type: inline-size;
+  background: var(--night);
+  color: var(--on-night);
+}
+.answer:focus {
+  outline: 0;
+}
+.answer:focus-visible .verdict {
+  outline: 3px solid var(--on-night);
+  outline-offset: 8px;
+}
+.answer :focus-visible {
+  outline-color: var(--on-night);
+}
+.answer-inner {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding: 48px var(--gutter) 40px 48px;
+}
+.verdict {
+  font-size: var(--text-verdict);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.figures th,
+.figures td {
+  padding: 10px 0 10px 14px;
+  border-bottom: 1px solid var(--night-rule);
+  text-align: right;
+  font-weight: 400;
+}
+.figures tbody th {
+  padding-left: 0;
+  color: var(--night-soft);
+  text-align: left;
+}
+.figures thead th {
+  font-weight: 660;
+}
+.figures td {
+  font-family: var(--display);
+  font-size: clamp(1rem, 6cqi, 1.55rem);
+  font-weight: 760;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.figures .name-a {
+  color: var(--night-a);
+}
+.figures .name-b {
+  color: var(--night-b);
+}
+
+.months {
+  display: grid;
+  gap: 20px;
+}
+.months h3,
+.months figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.key::before {
+  content: '';
+  width: 18px;
+  height: 9px;
+  border-radius: 4px;
+  background: var(--travel);
+}
+.months figcaption {
+  margin-bottom: 8px;
+  color: var(--night-soft);
+}
+.months figcaption b {
+  color: var(--on-night);
+  font-weight: 640;
+}
+.blocks {
+  display: block;
+  width: 100%;
+}
+.work-a {
+  fill: var(--night-a);
+}
+.work-b {
+  fill: var(--night-b);
+}
+.travel {
+  fill: var(--travel);
+}
+.basis {
+  margin-top: -12px;
+  color: var(--night-soft);
+}
+.notes {
+  display: grid;
+  gap: 8px;
+  color: var(--night-soft);
+}
+.problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.problems button {
+  width: 100%;
+  min-height: var(--target);
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--night-rule);
+  background: none;
+  color: var(--on-night);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@container (max-width: 22rem) {
+  .figures th,
+  .figures td {
+    padding-left: 8px;
+  }
+}
+@media (max-width: 60em) {
+  .answer-inner {
+    position: static;
+    padding: 44px var(--gutter);
+  }
+}
+@media (forced-colors: active) {
+  .key::before {
+    forced-color-adjust: none;
+  }
+}
+@container (max-width: 15rem) {
+  .figures tbody td {
+    text-align: left;
+  }
+}

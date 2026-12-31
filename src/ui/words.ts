@@ -1,8 +1,12 @@
 import type { Estimate } from '../engine/estimate'
 import type { Centavos } from '../engine/payroll'
+import { en, type Text } from '../text'
 import { count, peso } from './format'
 
 export const monthlyCash = (job: Estimate): Centavos => Math.round(job.regularCashYear / 12)
+
+/** Minutes as hours, with one decimal place at most. */
+export const hours = (minutes: number, t: Text) => t.hours(count(minutes / 60, 1))
 
 /** Whole pesos, unless the gap is under one peso and would read as nothing. */
 const gap = (centavos: Centavos) =>
@@ -11,22 +15,19 @@ const gap = (centavos: Centavos) =>
 /** Cash per hour means nothing for a loss: more hours would make it look smaller. */
 export const losesMoney = (job: Estimate) => job.cashYear <= 0
 
-export function verdict(a: Estimate, b: Estimate): string {
-  if (losesMoney(a) && losesMoney(b))
-    return 'With these numbers, both jobs cost you more than they pay.'
-  if (losesMoney(b)) return 'With these numbers, the new offer costs you more than it pays.'
-  if (losesMoney(a))
-    return 'With these numbers, your current job costs you more than it pays. The new offer leaves you ahead.'
+/** The answer in one sentence. */
+export function verdict(a: Estimate, b: Estimate, t: Text = en): string {
+  const say = t.verdict
+  if (losesMoney(a) && losesMoney(b)) return say.bothLose
+  if (losesMoney(b)) return say.offerLoses
+  if (losesMoney(a)) return say.currentLoses
   const month = monthlyCash(b) - monthlyCash(a)
   const hour = b.hourly - a.hourly
   const hourGap = peso(Math.abs(hour), 2)
-  if (!month && !hour) return 'Both jobs leave you the same each month and pay the same per hour.'
-  if (!month)
-    return `Both jobs leave you the same each month, but the new offer pays ${hourGap} ${hour > 0 ? 'more' : 'less'} per hour.`
-  const start = `The new offer leaves you ${gap(month)} ${month > 0 ? 'more' : 'less'} each month`
-  if (!hour) return `${start} and pays the same per hour.`
-  const agree = month > 0 === hour > 0
-  return `${start}${agree ? ' and' : ', but'} pays ${hourGap} ${hour > 0 ? 'more' : 'less'} per hour.`
+  if (!month && !hour) return say.same
+  if (!month) return say.sameMonth(hourGap, hour > 0)
+  if (!hour) return say.sameHour(gap(month), month > 0)
+  return say.both(gap(month), month > 0, hourGap, hour > 0)
 }
 
 /** Short enough for the bar at the bottom of a phone. */
@@ -40,38 +41,28 @@ export function shortVerdict(a: Estimate, b: Estimate) {
   }
 }
 
-const change = (from: number, to: number) => {
-  const percent = ((to - from) / from) * 100
-  const size = count(Math.abs(percent), Math.abs(percent) < 10 ? 1 : 0)
-  return size === '0' ? 'about the same' : `${size}% ${percent > 0 ? 'more' : 'less'}`
-}
-
 /** Text to share. Peso amounts appear only when asked for. */
-export function summary(a: Estimate, b: Estimate, withAmounts: boolean): string {
-  const lines = [
-    withAmounts
-      ? `I compared a job paying ${peso(a.basic)} a month with an offer of ${peso(b.basic)}.`
-      : `I compared my job with an offer whose basic pay is ${change(a.basic, b.basic)}.`,
-  ]
-  if (withAmounts)
+export function summary(a: Estimate, b: Estimate, withAmounts: boolean, t: Text = en): string {
+  const say = t.share
+  const change = (from: number, to: number) => {
+    const percent = ((to - from) / from) * 100
+    const size = count(Math.abs(percent), Math.abs(percent) < 10 ? 1 : 0)
+    return size === '0' ? say.aboutTheSame : say.change(size, percent > 0)
+  }
+  const lines = withAmounts
+    ? [
+        say.paying(peso(a.basic), peso(b.basic)),
+        say.keep(peso(monthlyCash(b)), peso(monthlyCash(a))),
+      ]
+    : [say.payChange(change(a.basic, b.basic))]
+  if (!losesMoney(a) && !losesMoney(b))
     lines.push(
-      `After tax, contributions and work costs, I would keep ${peso(monthlyCash(b))} a month instead of ${peso(monthlyCash(a))}.`
-    )
-  const comparable = !losesMoney(a) && !losesMoney(b)
-  if (comparable && withAmounts)
-    lines.push(
-      `Counting travel, each hour would earn ${peso(b.hourly, 2)} instead of ${peso(a.hourly, 2)}.`
-    )
-  else if (comparable)
-    lines.push(
-      `After tax, work costs and travel time, each hour would earn ${change(a.hourly, b.hourly)}.`
+      withAmounts
+        ? say.hour(peso(b.hourly, 2), peso(a.hourly, 2))
+        : say.hourChange(change(a.hourly, b.hourly))
     )
   const time = Math.round(((b.totalTime - a.totalTime) * 12) / 60)
-  lines.push(
-    time === 0
-      ? 'Both take about the same time.'
-      : `It would take ${count(Math.abs(time))} ${time > 0 ? 'more' : 'fewer'} ${Math.abs(time) === 1 ? 'hour' : 'hours'} a year.`,
-    'Estimated with Worth My Time PH.'
-  )
+  const size = Math.abs(time)
+  lines.push(time === 0 ? say.sameTime : say.time(size, count(size), time > 0), say.signature)
   return lines.join('\n')
 }

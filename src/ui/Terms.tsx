@@ -1,226 +1,218 @@
 import { useMemo, useRef, useState } from 'react'
 import {
   estimate,
-  officeDaysOf,
+  onsiteDaysOf,
   paysAtLeast,
-  withOfficeDays,
+  withOnsiteDays,
   withSalary,
   type Estimate,
   type Offer,
 } from '../engine/estimate'
-import { payroll } from '../engine/payroll'
-import { salaryRange } from '../engine/rules'
-import { byOfficeDays, matchingSalary, mostOfficeDays } from '../engine/solve'
+import { payRange } from '../engine/rules'
+import { byOnsiteDays, matchingSalary, mostOnsiteDays } from '../engine/solve'
+import { payField, type Kind } from '../form/fields'
 import type { OfferForm } from '../form/validate'
-import { count, hours, peso, plural } from './format'
-import { OfficeDaysChart } from './OfficeDaysChart'
-import { losesMoney, monthlyCash } from './words'
+import { useText } from '../text'
+import { Button } from './components/Button'
+import { Slider } from './components/Slider'
+import { count, peso, pesos } from './format'
+import { OnsiteDaysChart } from './OnsiteDaysChart'
+import { hours, losesMoney, monthlyCash } from './words'
 
 interface Props {
   current: Estimate
   offer: Offer
+  /** The kind of work offered. It decides how pay is quoted. */
+  kind: Kind
   onUse: (part: Partial<OfferForm>) => void
 }
 
-export function Terms({ current, offer, onUse }: Props) {
-  const offered = officeDaysOf(offer)
+export function Terms({ current, offer, kind, onUse }: Props) {
+  const t = useText()
+  const say = t.terms
+  const quoted = payField(kind)
+  const offered = onsiteDaysOf(offer)
   const [salary, setSalary] = useState(offer.salary)
-  const [office, setOffice] = useState(offered)
+  const [onsiteDays, setOnsite] = useState(offered)
   const salarySlider = useRef<HTMLInputElement>(null)
   const travels = offer.mode !== 'remote'
 
   // The two suggestions describe the offer as entered, not the sliders.
   const { match, limit } = useMemo(
-    () => ({ match: matchingSalary(current, offer), limit: mostOfficeDays(current, offer) }),
+    () => ({ match: matchingSalary(current, offer), limit: mostOnsiteDays(current, offer) }),
     [current, offer]
   )
-
-  const repriced = withSalary(offer, salary)
-  const tried = travels ? withOfficeDays(repriced, office) : repriced
-  const endsExemption = !!offer.minimumWage && !tried.minimumWage
-  const job = estimate(tried)
-  const changed = salary !== offer.salary || office !== offered
 
   if (losesMoney(current))
     return (
       <section className="terms">
-        <h2>What to ask for</h2>
-        <p>
-          Your current job costs more than it pays with these numbers, so there is no hourly pay to
-          match. Any offer that leaves you with cash is ahead.
-        </p>
+        <h2>{say.title}</h2>
+        <p>{say.currentLoses}</p>
       </section>
     )
 
-  const thousand = 1_000
+  const repriced = withSalary(offer, salary)
+  const tried = travels ? withOnsiteDays(repriced, onsiteDays) : repriced
+  const endsExemption = !!offer.minimumWage && !tried.minimumWage
+  const job = estimate(tried)
+  const changed = salary !== offer.salary || onsiteDays !== offered
+
+  // Daily pay is a smaller number, so its slider moves in smaller steps.
+  const range = payRange[offer.work ?? 'employee']
+  const step = kind === 'daily' ? 5 : 100
+  const round = step * 10
   // The lowest slider position of a minimum-wage offer stands for its exact pay.
-  const hundred = Math.floor(offer.salary / 100) * 100
+  const lowest = Math.floor(offer.salary / step) * step
   const position = !offer.minimumWage
     ? salary
     : salary === offer.salary
-      ? hundred
-      : Math.max(salary, hundred + 100)
+      ? lowest
+      : Math.max(salary, lowest + step)
   const low = offer.minimumWage
-    ? hundred
-    : Math.max(salaryRange.min, Math.floor((offer.salary * 0.7) / thousand) * thousand)
+    ? lowest
+    : Math.max(range.min, Math.floor((offer.salary * 0.7) / round) * round)
   const high = Math.min(
-    salaryRange.max,
-    Math.ceil((Math.max(offer.salary, match ?? 0) * 1.3) / thousand) * thousand
+    range.max,
+    Math.ceil((Math.max(offer.salary, match ?? 0) * 1.3) / round) * round
   )
+
   const enoughNow = paysAtLeast(estimate(offer), current)
   // An offer with centavos can match just below the first whole peso that does.
   const showMatch = match !== null && !(enoughNow && (offer.minimumWage || match > offer.salary))
-  const ways = Number(showMatch) + Number(travels && limit !== null)
+  const showLimit = travels && limit !== null
+  const ways = Number(showMatch) + Number(showLimit)
   const gap = job.hourly - current.hourly
+  const perHour = peso(job.hourly, 2)
+  const inWords = (days: number) => t.onsiteDays(days, count(days))
+  const intro = enoughNow
+    ? ways
+      ? say.alreadyWithin
+      : say.already
+    : ways === 2
+      ? say.either
+      : ways === 1
+        ? say.one
+        : say.nothing(pesos(range.max))
 
   return (
     <section className="terms" aria-labelledby="terms-title">
       <div className="terms-words">
-        <h2 id="terms-title">What to ask for</h2>
+        <h2 id="terms-title">{say.title}</h2>
         <p>
-          Your current job earns you {peso(current.hourly, 2)} per hour.{' '}
-          {enoughNow
-            ? `The offer already matches or beats that${ways ? ', within these limits:' : '.'}`
-            : ways === 2
-              ? 'The offer would match that with either of these:'
-              : ways === 1
-                ? 'The offer would match that with this:'
-                : 'No basic pay up to ₱5 million would match that with these hours and costs.'}
+          {say.earns(peso(current.hourly, 2))} {intro}
         </p>
         {ways > 0 && (
           <dl className="asks">
             {showMatch && (
               <div>
-                <dt>{peso(match * 100)} a month</dt>
+                <dt>
+                  {pesos(match)} {say.per[quoted]}
+                </dt>
                 <dd>
-                  basic pay{enoughNow && ' at least'}, on the offered schedule.
-                  {!enoughNow &&
-                    match <= offer.salary &&
-                    !offer.minimumWage &&
-                    ' The offer is just past a step in SSS contributions, so it leaves slightly less than this lower pay.'}
+                  {say.onSchedule(say.basic[quoted], enoughNow)}
+                  {!enoughNow && match <= offer.salary && !offer.minimumWage && ` ${say.sssStep}`}
                   {offer.minimumWage &&
-                    payroll(match, offer.bonus).regularTaxYear > 0 &&
-                    ' This allows for income tax, because it is above the minimum wage.'}
+                    estimate(withSalary(offer, match)).regularTaxYear > 0 &&
+                    ` ${say.allowsForTax}`}
                 </dd>
                 {match !== offer.salary && (
                   <dd>
-                    <button
-                      type="button"
-                      className="quiet"
+                    <Button
+                      look="link"
                       onClick={() => {
                         setSalary(match)
                         // The slider then tells screen readers the new pay and hourly figure.
                         salarySlider.current?.focus()
                       }}
                     >
-                      Try {peso(match * 100)}
-                    </button>
+                      {say.tryPay(pesos(match))}
+                    </Button>
                   </dd>
                 )}
               </div>
             )}
-            {travels && limit !== null && (
+            {showLimit && (
               <div>
-                <dt>{limit === 0 ? 'Fully remote' : `${plural(limit, 'onsite day')} at most`}</dt>
+                <dt>{limit === 0 ? say.remote : say.atMost(inWords(limit))}</dt>
                 <dd>
-                  each month, at the offered {peso(offer.salary * 100)}.
-                  {limit === offer.days && ' That is every workday.'}
+                  {say.eachMonth(pesos(offer.salary))}
+                  {limit === offer.days && ` ${say.everyWorkday}`}
                 </dd>
               </div>
             )}
           </dl>
         )}
-        {travels && limit === null && ways > 0 && (
-          <p>Fewer onsite days would not be enough on their own at {peso(offer.salary * 100)}.</p>
-        )}
+        {travels && limit === null && ways > 0 && <p>{say.onsiteNotEnough(pesos(offer.salary))}</p>}
       </div>
 
       <div className="try">
-        <h3>Try other terms</h3>
-        <label className="slider">
-          <span>
-            Basic pay each month <b>{peso(salary * 100)}</b>
-          </span>
-          <input
-            ref={salarySlider}
-            type="range"
-            min={low}
-            max={high}
-            step={100}
-            value={position}
-            aria-valuetext={`${peso(salary * 100)}, ${peso(job.hourly, 2)} per hour`}
-            onChange={(e) => {
-              const next = Number(e.target.value)
-              setSalary(offer.minimumWage ? Math.max(next, offer.salary) : next)
-            }}
-          />
-        </label>
+        <h3>{say.tryOther}</h3>
+        <Slider
+          ref={salarySlider}
+          label={t.fields[quoted].label}
+          shown={pesos(salary)}
+          spoken={say.sliderValue(pesos(salary), perHour)}
+          min={low}
+          max={high}
+          step={step}
+          value={position}
+          onChange={(next) => setSalary(offer.minimumWage ? Math.max(next, offer.salary) : next)}
+        />
         {travels && (
           <div className="days">
-            <OfficeDaysChart
-              points={byOfficeDays(current, tried)}
+            <OnsiteDaysChart
+              points={byOnsiteDays(current, tried)}
               reference={current.hourly}
-              selected={office}
-              onSelect={setOffice}
+              selected={onsiteDays}
+              onSelect={setOnsite}
             />
-            <label className="slider">
-              <span>
-                Onsite days each month <b>{count(office)}</b>
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={offer.days}
-                value={office}
-                aria-valuetext={`${plural(office, 'onsite day')}, ${peso(job.hourly, 2)} per hour`}
-                onChange={(e) => setOffice(Number(e.target.value))}
-              />
-            </label>
+            <Slider
+              label={t.fields.onsiteDays.label}
+              shown={count(onsiteDays)}
+              spoken={say.sliderValue(inWords(onsiteDays), perHour)}
+              min={0}
+              max={offer.days}
+              value={onsiteDays}
+              onChange={setOnsite}
+            />
           </div>
         )}
         <p className="tried">
-          These terms leave you <b>{peso(monthlyCash(job))}</b> a month and take{' '}
-          <b>{hours(job.totalTime)}</b>.{' '}
-          {losesMoney(job) ? (
-            'That costs you more than it pays over a year.'
-          ) : (
-            <>
-              Each hour earns <b>{peso(job.hourly, 2)}</b>,{' '}
-              {gap === 0
-                ? 'the same as your current job.'
-                : `${peso(Math.abs(gap), 2)} ${gap > 0 ? 'more' : 'less'} than your current job.`}
-            </>
-          )}
-          {endsExemption && ' This is above minimum wage, so all basic pay counts for income tax.'}
+          {say.leaves(peso(monthlyCash(job)), hours(job.totalTime, t))}{' '}
+          {losesMoney(job)
+            ? say.loses
+            : `${say.eachHour(perHour)} ${gap === 0 ? say.noGap : say.gap(peso(Math.abs(gap), 2), gap > 0)}`}
+          {endsExemption && ` ${say.endsExemption}`}
         </p>
         <div className="actions">
-          <button
-            type="button"
+          <Button
             disabled={!changed}
             onClick={() =>
               onUse({
-                salary: count(salary),
-                ...(endsExemption && { kind: 'private' }),
+                [quoted]: count(salary),
+                // Taxed allowances do not fit minimum-wage work, so any old amount must not come back.
+                ...(endsExemption && { kind: 'private', allowance: '0' }),
                 ...(travels && {
                   mode: tried.mode,
-                  ...(tried.mode === 'hybrid' && { office: String(office) }),
+                  ...(tried.mode === 'hybrid' && { onsiteDays: String(onsiteDays) }),
                 }),
               })
             }
           >
-            Use these terms in the offer
-          </button>
-          <button
-            type="button"
-            className="quiet"
+            {say.use}
+          </Button>
+          <Button
+            look="link"
             disabled={!changed}
             onClick={() => {
               setSalary(offer.salary)
-              setOffice(offered)
+              setOnsite(offered)
+              // This button turns off now, so the cursor needs a new place.
+              salarySlider.current?.focus()
             }}
           >
-            Undo
-          </button>
+            {say.undo}
+          </Button>
         </div>
       </div>
     </section>
