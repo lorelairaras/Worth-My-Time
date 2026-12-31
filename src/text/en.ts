@@ -402,7 +402,7 @@ export const en = {
       'Overtime, holiday pay, hazard pay, loans, part of a year, and more than one employer. For government work, it leaves out uniform and medical allowances. For freelance work, enter business expenses as other costs.',
     privacyTitle: 'Your privacy',
     privacy:
-      'There is no account, no ads and no tracking. The app has no server that receives your entries, and it keeps nothing on your device. Reloading the page clears your numbers. If you change the language or colors, that choice is kept in the page address only. A file or PDF you save shows your pay, so keep it somewhere private.',
+      'There is no account, no ads and no tracking. The app has no server that receives your entries, and it keeps nothing on your device. The company that hosts this page can see your IP address, as with any website, but not what you type. Reloading the page clears your numbers. If you change the language or colors, that choice is kept in the page address only. A file or PDF you save shows your pay, so keep it somewhere private.',
   },
 
   footer: {

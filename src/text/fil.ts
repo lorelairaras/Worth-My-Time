@@ -396,7 +396,7 @@ export const fil: Text = {
       'Overtime, holiday pay, hazard pay, utang, bahagi lang ng taon, at higit sa isang employer. Sa gobyerno, hindi kasama ang allowance sa uniporme at medikal. Sa freelance, ilagay ang gastos sa negosyo bilang iba pang gastos.',
     privacyTitle: 'Ang iyong privacy',
     privacy:
-      'Walang account, walang ads at walang tracking. Walang server ang app na tumatanggap ng mga inilagay mo, at wala itong sine-save sa device mo. Mabubura ang mga numero kapag ni-reload ang page. Kung magpalit ka ng wika o kulay, nasa address lang ng page ang pinili mo. Makikita ang sahod mo sa file o PDF na ise-save mo, kaya ingatan ito.',
+      'Walang account, walang ads at walang tracking. Walang server ang app na tumatanggap ng mga inilagay mo, at wala itong sine-save sa device mo. Nakikita ng kompanyang nagho-host ng page na ito ang IP address mo, gaya sa anumang website, pero hindi ang mga inilalagay mo. Mabubura ang mga numero kapag ni-reload ang page. Kung magpalit ka ng wika o kulay, nasa address lang ng page ang pinili mo. Makikita ang sahod mo sa file o PDF na ise-save mo, kaya ingatan ito.',
   },
 
   footer: {
