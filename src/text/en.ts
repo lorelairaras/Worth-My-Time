@@ -9,7 +9,7 @@ const moreOrLess = (more: boolean) => (more ? 'more' : 'less')
  * missing translation is a build error. Numbers arrive already formatted.
  */
 export const en = {
-  title: 'Worth My Time PH: compare two job offers',
+  title: 'Worth My Time PH: job offer calculator for the Philippines',
   skip: 'Skip to the answer',
   settings: {
     language: 'Language',

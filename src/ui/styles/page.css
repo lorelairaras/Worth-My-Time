@@ -142,3 +142,24 @@ footer p {
     display: none;
   }
 }
+
+/* The words shown before the app starts. */
+.first-page {
+  padding: 48px var(--gutter);
+}
+.first-page p {
+  max-width: 64ch;
+}
+.first-page p + p,
+.first-page noscript p {
+  margin-top: 16px;
+}
+@media (scripting: none) {
+  .starting {
+    display: none;
+  }
+}
+.first-page h2 {
+  margin: 32px 0 8px;
+  font-size: 1.25rem;
+}

@@ -519,3 +519,42 @@ test('the picture follows where the new job is', async ({ page }) => {
   // It is decoration: the headline already says the answer.
   await expect(scene).toHaveAttribute('aria-hidden', 'true')
 })
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`says what it does before the app starts, on a ${colorScheme} device`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.route('**/*.js', (route) => route.abort())
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Is the new job worth your time?'
+    )
+    await expect(page.getByText('take-home pay after SSS, PhilHealth, Pag-IBIG')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'What an hour earns' })).toBeVisible()
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    ).toBeLessThanOrEqual(0)
+    await noSeriousProblems(page)
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.getByRole('heading', { name: 'What an hour earns' })).toBeVisible()
+  })
+
+test('the app replaces the first page, and search tags are in the file itself', async ({
+  page,
+  request,
+}) => {
+  await expect(verdict(page)).toBeVisible()
+  await expect(page.locator('.first-page')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+  await expect(page).toHaveTitle('Worth My Time PH: job offer calculator for the Philippines')
+
+  const html = await (await request.get('./')).text()
+  const home = 'https://lorelairaras.github.io/Worth-My-Time/'
+  expect(html.match(/<title>/g)).toHaveLength(1)
+  expect(html).toContain(
+    '<title>Worth My Time PH: job offer calculator for the Philippines</title>'
+  )
+  expect(html).toContain(`<link rel="canonical" href="${home}">`)
+  expect(html).toContain(`<meta property="og:image" content="${home}preview.png">`)
+  const picture = await request.get('./preview.png')
+  expect(picture.headers()['content-type']).toBe('image/png')
+})

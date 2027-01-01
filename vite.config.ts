@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import { readFileSync } from 'node:fs'
+import { firstPage, headTags } from './first-page'
 
 // The built page may load only its own files, and scripts may not open connections
 // or submit forms. It is a second barrier: no code here sends anything.
@@ -28,6 +29,19 @@ const securityPolicy = (): Plugin => ({
   ],
 })
 
+const readableWithoutScripts = (): Plugin => ({
+  name: 'readable-without-scripts',
+  transformIndexHtml(html) {
+    const place = '<!-- first-page.ts -->'
+    // The pages in brand/ do not have it.
+    if (!html.includes(place)) return
+    return {
+      html: html.replace(place, () => firstPage),
+      tags: headTags.map((tag) => ({ ...tag, injectTo: 'head' })),
+    }
+  },
+})
+
 // The built files contain these packages, and their licenses ask to travel with them.
 const shipped = [
   'react',
@@ -50,7 +64,7 @@ const licenseNotices = (): Plugin => ({
 
 export default defineConfig({
   base: './',
-  plugins: [react(), securityPolicy(), licenseNotices()],
+  plugins: [react(), readableWithoutScripts(), securityPolicy(), licenseNotices()],
   build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
   test: { include: ['tests/unit/**/*.test.ts'] },
 })

@@ -85,5 +85,9 @@
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --paper: #0f1714;
+    --ink: #eef5f1;
+    --soft: #bccbc4;
+    --bar: #17211d;
+    --on-bar: #ffd966;
   }
 }

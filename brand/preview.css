@@ -1,0 +1,42 @@
+body,
+h1,
+p {
+  margin: 0;
+}
+.card {
+  display: grid;
+  grid-template: auto 1fr / 430px 1fr;
+  gap: 0 36px;
+  box-sizing: border-box;
+  width: 1200px;
+  height: 630px;
+  padding: 56px 60px;
+  overflow: hidden;
+  background: #084a34;
+  color: #fff;
+  font-family: 'Baloo 2 Variable', sans-serif;
+}
+.name {
+  grid-column: 1 / -1;
+  color: #ffc62e;
+  font-size: 44px;
+  font-weight: 780;
+  line-height: 1.2;
+}
+h1 {
+  align-self: center;
+  font-size: 76px;
+  font-weight: 800;
+  line-height: 1.04;
+}
+.scene {
+  align-self: center;
+  width: 100%;
+  overflow: visible;
+}
+.scene-sign {
+  font: 800 27px 'Baloo 2 Variable';
+}
+.at-night {
+  display: none;
+}
