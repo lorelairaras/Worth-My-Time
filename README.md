@@ -183,7 +183,7 @@ flowchart LR
 | `src/ui/scenes`     | Sulit and the pictures                                               |
 | `src/ui/components` | Standard buttons, boxes and tables that every screen shares          |
 | `src/ui/styles`     | Layout and colors. Shared colors are in `tokens.css`                 |
-| `brand`             | The source of the brand sheet                                        |
+| `brand`             | The source of the brand sheet and the preview picture                |
 | `tests`             | Tests for the calculations, the words and the whole app in a browser |
 | `docs`              | The project's documents                                              |
 

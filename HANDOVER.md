@@ -2,20 +2,20 @@
 
 Where the project stands, for the next person or tool that works on it. Git keeps this file's history.
 
-|          |                                                                                                                |
-| -------- | -------------------------------------------------------------------------------------------------------------- |
-| Version  | 1.0.0-rc.1, a release candidate                                                                                |
-| Status   | **Live since 2027-01-01**, with the owner's approval and GitHub's tests passed. Outside reviews are still open |
-| Commit   | `980e291`, tagged `v1.0.0-rc.1`. The one before the release is `e79186e`                                       |
-| Scope    | Locked: [release scope](docs/release-scope_v1.0.2.md)                                                          |
-| Live app | https://lorelairaras.github.io/Worth-My-Time/                                                                  |
+|          |                                                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Version  | 1.0.0-rc.2, a release candidate. It adds R18, search and shared links, to 1.0.0-rc.1                                        |
+| Status   | The owner approved publishing it on 2027-01-01. GitHub publishes only what passes its tests. Outside reviews are still open |
+| Commit   | The one tagged `v1.0.0-rc.2`. The version before it is `v1.0.0-rc.1`, live from 2027-01-01                                  |
+| Scope    | Locked: [release scope](docs/release-scope_v1.1.0.md)                                                                       |
+| Live app | https://lorelairaras.github.io/Worth-My-Time/                                                                               |
 
 ## Start here
 
 1. Read [README.md](README.md), then [CONTRIBUTING.md](CONTRIBUTING.md) for commands, rules, publishing and going back.
 2. Run `npm ci`, then `npx playwright install` once, then `npm run check`. It should pass before you change anything. On a busy computer the browser part can run out of time: CONTRIBUTING.md says what to do.
 3. Read the [release record](docs/release-record_v1.0.2.md) for test results and known issues.
-4. Take work from the [roadmap](docs/roadmap_v1.0.2.md), in its order. Do not add features. The scope is closed.
+4. Take work from the [roadmap](docs/roadmap_v1.1.0.md), in its order. Do not add features. The scope is closed.
 
 No keys, accounts or settings are needed to build or test. Publishing needs only push access to the repository.
 

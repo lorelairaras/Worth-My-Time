@@ -3,6 +3,13 @@
 What changed in the app. Documents in `docs/` keep their own changelogs.
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.0-rc.2] - 2027-01-01
+
+### Added
+
+- A clearer title and description for search results, and a picture of Sulit for shared links.
+- A short explanation that shows while the app loads, and when scripts are off.
+
 ## [1.0.0-rc.1] - 2027-01-01
 
 The first release candidate. No one needs to change anything: files saved earlier still open.
