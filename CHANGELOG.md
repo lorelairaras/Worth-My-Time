@@ -3,7 +3,7 @@
 What changed in the app. Documents in `docs/` keep their own changelogs.
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.0.0-rc.1] - Not yet published
+## [1.0.0-rc.1] - 2027-01-01
 
 The first release candidate. No one needs to change anything: files saved earlier still open.
 
