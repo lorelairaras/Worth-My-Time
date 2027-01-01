@@ -6,16 +6,16 @@ The current version of each document. Older ones are in [superseded](superseded/
 
 | Document | What it answers |
 |---|---|
-| [Product specification](product-spec_v2.2.3.md) | What the app does, what it leaves out and why |
+| [Product specification](product-spec_v2.2.4.md) | What the app does, what it leaves out and why |
 | [Brand sheet](brand-sheet_v1.1.0.pdf) | Sulit, the logo and the colors |
 
 ## The release
 
 | Document | What it answers |
 |---|---|
-| [Release scope](release-scope_v1.0.1.md) | Every feature, how it was checked, the feature freeze and decisions |
-| [Release record](release-record_v1.0.1.md) | What this release is made of, its checks, data accuracy, known issues and how to publish it |
-| [Roadmap](roadmap_v1.0.1.md) | What comes next, technical debt and ideas |
+| [Release scope](release-scope_v1.0.2.md) | Every feature, how it was checked, the feature freeze and decisions |
+| [Release record](release-record_v1.0.2.md) | What this release is made of, its checks, data accuracy, known issues and how to publish it |
+| [Roadmap](roadmap_v1.0.2.md) | What comes next, technical debt and ideas |
 | [Changelog](../CHANGELOG.md), [handover](../HANDOVER.md), [security](../SECURITY.md) | What changed, where things stand, and how to report a problem |
 
 ## Pay rules
@@ -31,7 +31,7 @@ The current version of each document. Older ones are in [superseded](superseded/
 
 | Document | What it answers |
 |---|---|
-| [QA record](qa-record_v2.5.1.md) | What was tested, what was found and what is still open |
+| [QA record](qa-record_v2.5.2.md) | What was tested, what was found and what is still open |
 | [Pilot plan](pilot-plan_v1.1.4.md) | How to try the app with 10 job seekers |
 | [Pilot script](pilot-script_v1.1.4.md) | What to say in each session |
 | [Pilot form](pilot-form_v1.1.2.md) | What each person signs and answers |
